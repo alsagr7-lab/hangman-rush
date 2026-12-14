@@ -25,5 +25,11 @@
 ["spo-24",3,"How high is a basketball hoop?","ما ارتفاع حلقة كرة السلة؟",["3.05 m","2.75 m","3.50 m","2.50 m"],["3.05 م","2.75 م","3.50 م","2.50 م"]],
 ["spo-25",3,"How many points is a touchdown worth in American football?","كم نقطة يساوي الهبوط (تاتش داون) في كرة القدم الأمريكية؟",["6","7","3","5"],["6","7","3","5"]],
 ["spo-26",2,"In which sport is there a scrum?","في أي رياضة يوجد «السكرم»؟",["Rugby","Cricket","Polo","Hockey"],["الرغبي","الكريكيت","البولو","الهوكي"]],
-["spo-27",3,"The three Olympic fencing weapons are foil, épée and…","أسلحة المبارزة الأولمبية الثلاثة هي الشيش والسيف المبارز و…",["sabre","katana","rapier","lance"],["السيف (السابر)","الكاتانا","سيف الرابير","الرمح"]]
+["spo-27",3,"The three Olympic fencing weapons are foil, épée and…","أسلحة المبارزة الأولمبية الثلاثة هي الشيش والسيف المبارز و…",["sabre","katana","rapier","lance"],["السيف (السابر)","الكاتانا","سيف الرابير","الرمح"]],
+["spo-28",1,"How often are the Summer Olympic Games held?","كل كم سنة تُقام الألعاب الأولمبية الصيفية؟",["Every 4 years","Every 2 years","Every 3 years","Every 5 years"],["كل 4 سنوات","كل سنتين","كل 3 سنوات","كل 5 سنوات"]],
+["spo-29",2,"The Stanley Cup is the trophy of which sport?","كأس ستانلي هي جائزة أي رياضة؟",["Ice hockey","Basketball","Baseball","American football"],["هوكي الجليد","كرة السلة","البيسبول","كرة القدم الأمريكية"]],
+["spo-30",2,"The Ryder Cup is a team competition in which sport?","كأس رايدر منافسة بين فريقين في أي رياضة؟",["Golf","Tennis","Cricket","Sailing"],["الغولف","التنس","الكريكيت","الإبحار الشراعي"]],
+["spo-31",3,"What is a perfect score in ten-pin bowling?","ما النتيجة المثالية في البولينغ ذي القوارير العشر؟",["300","100","200","250"],["300","100","200","250"]],
+["spo-32",2,"How many events make up the decathlon in athletics?","كم مسابقة تضم مسابقة العشاري في ألعاب القوى؟",["10","7","5","12"],["10","7","5","12"]],
+["spo-33",3,"How many players does each water polo team have in the water?","كم لاعباً لكل فريق كرة الماء داخل المسبح؟",["7","6","5","9"],["7","6","5","9"]]
 ]

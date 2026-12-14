@@ -25,5 +25,11 @@
 ["gam-24",3,"Counter-Strike began as a mod for which game?","بدأت Counter-Strike كتعديل لأي لعبة؟",["Half-Life","Quake","Doom","Unreal Tournament"],["هاف لايف","كويك","دووم","أنريل تورنامنت"]],
 ["gam-25",2,"Which console was famous for the motion-sensing Wii Remote?","أي جهاز اشتهر بذراع التحكم الحركي Wii Remote؟",["Wii","PlayStation 3","Xbox 360","GameCube"],["وي","بلايستيشن 3","إكس بوكس 360","غيم كيوب"]],
 ["gam-26",1,"Rocket League mixes cars with which sport?","تمزج لعبة روكيت ليغ السيارات بأي رياضة؟",["Football","Basketball","Tennis","Golf"],["كرة القدم","كرة السلة","التنس","الغولف"]],
-["gam-27",3,"Which studio made The Witcher 3?","أي استوديو طوّر لعبة ذا ويتشر 3؟",["CD Projekt Red","BioWare","Bethesda","Ubisoft"],["سي دي بروجكت رد","بايوير","بيثيسدا","يوبيسوفت"]]
+["gam-27",3,"Which studio made The Witcher 3?","أي استوديو طوّر لعبة ذا ويتشر 3؟",["CD Projekt Red","BioWare","Bethesda","Ubisoft"],["سي دي بروجكت رد","بايوير","بيثيسدا","يوبيسوفت"]],
+["gam-28",2,"In Minecraft, which block is used to build a Nether portal frame?","في ماينكرافت، أي مكعب يُستخدم لبناء إطار بوابة النذر؟",["Obsidian","Bedrock","Netherrack","Cobblestone"],["الأوبسيديان","البيدروك","النذرراك","الحجر المرصوف"]],
+["gam-29",2,"Which studio originally developed the Halo series?","أي استوديو طوّر سلسلة هيلو في الأصل؟",["Bungie","Epic Games","Valve","id Software"],["بانجي","إيبك غيمز","فالف","إد سوفتوير"]],
+["gam-30",3,"What was the first commercial home video game console, released in 1972?","ما أول جهاز ألعاب فيديو منزلي تجاري، والذي صدر عام 1972؟",["Magnavox Odyssey","Atari 2600","Intellivision","ColecoVision"],["ماغنافوكس أوديسي","أتاري 2600","إنتليفيجن","كوليكوفيجن"]],
+["gam-31",1,"In Super Mario games, which item makes Mario grow bigger?","في ألعاب سوبر ماريو، أي عنصر يجعل ماريو يكبر حجماً؟",["Super Mushroom","Super Star","Coin","Banana"],["الفطر الخارق","النجمة الخارقة","العملة","الموزة"]],
+["gam-32",3,"Nintendo was founded in 1889 to make what?","تأسست نينتندو عام 1889 لصناعة ماذا؟",["Playing cards","Toy cars","Radios","Bicycles"],["أوراق اللعب","سيارات الألعاب","أجهزة الراديو","الدراجات الهوائية"]],
+["gam-33",2,"In the original Pac-Man, how many ghosts chase the player?","في لعبة باك مان الأصلية، كم شبحاً يطارد اللاعب؟",["4","3","5","6"],["4","3","5","6"]]
 ]

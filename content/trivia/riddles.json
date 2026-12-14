@@ -22,5 +22,11 @@
 ["rdl-21",3,"Riddle: what comes once in a minute, twice in a moment, but never in a thousand years?","لغز: ما الشيء الذي يأكل ولا يشبع؟",["The letter M","The letter E","Time","Luck"],["النار","البحر","الأرض","الحوت"]],
 ["rdl-22",3,"Riddle: what walks on four legs in the morning, two at noon and three in the evening?","لغز: يمشي على أربع في الصباح، وعلى اثنتين في الظهيرة، وعلى ثلاث في المساء؟",["A human","A dog","A chair","A table"],["الإنسان","الكلب","الكرسي","الطاولة"]],
 ["rdl-23",3,"Riddle: what can fill a room but takes up no space?","لغز: يملأ الغرفة ولا يشغل أي حيّز، ما هو؟",["Light","Sand","Water","Furniture"],["الضوء","الرمل","الماء","الأثاث"]],
-["rdl-24",3,"Riddle: what has words but never speaks?","لغز: له أوراق وليس شجرة، وفيه كلام ولا يتكلم؟",["A book","A parrot","A radio","A phone"],["الكتاب","الببغاء","المذياع","الهاتف"]]
+["rdl-24",3,"Riddle: what has words but never speaks?","لغز: له أوراق وليس شجرة، وفيه كلام ولا يتكلم؟",["A book","A parrot","A radio","A phone"],["الكتاب","الببغاء","المذياع","الهاتف"]],
+["rdl-25",1,"Riddle: what has four legs but cannot walk?","لغز: له أربع أرجل ولا يمشي، ما هو؟",["A table","A spider","A horse","A cat"],["الطاولة","العنكبوت","الحصان","القطة"]],
+["rdl-26",2,"Riddle: what passes through towns and over hills but never moves?","لغز: يمرّ بالمدن ويعبر الجبال ولا يتحرك أبداً، ما هو؟",["A road","A river","A train","A cloud"],["الطريق","النهر","القطار","السحابة"]],
+["rdl-27",2,"Riddle: what is black when it's clean and white when it's dirty?","لغز: يكون أسود وهو نظيف، وأبيض وهو متّسخ، ما هو؟",["A chalkboard","Coal","A crow","The night sky"],["السبورة","الفحم","الغراب","سماء الليل"]],
+["rdl-28",3,"Riddle: I speak without a mouth and hear without ears. What am I?","لغز: أتكلم بلا فم، وأسمع بلا أذنين، فمن أنا؟",["An echo","A shadow","A dream","The wind"],["الصدى","الظل","الحلم","الريح"]],
+["rdl-29",3,"Riddle: the more of it there is, the less you can see. What is it?","لغز: كلما زاد قلّ ما تراه، ما هو؟",["Darkness","Light","Glasses","A mirror"],["الظلام","الضوء","النظارة","المرآة"]],
+["rdl-30",3,"Riddle: what is always in front of you but can never be seen?","لغز: هو أمامك دائماً ولا يمكنك أن تراه أبداً، ما هو؟",["The future","The past","Your shadow","The horizon"],["المستقبل","الماضي","ظلك","الأفق"]]
 ]

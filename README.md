@@ -40,7 +40,7 @@ The home page (`/`) links all three, with today's status for each.
 Answers are checked cheapest first:
 
 1. **First letter**, by the server.
-2. **Built-in word lists** in `content/harf/ar.json` and `en.json`: about 1,450 Arabic and 960 English names, animals, plants, objects and places. No AI needed. Add words to the right category and run `node scripts/check-harf.js`, which reports repeats and letters with few words.
+2. **Built-in word lists** in `content/harf/ar.json` and `en.json`: about 1,650 Arabic and 1,190 English names, animals, plants, objects and places. No AI needed. Add words to the right category and run `node scripts/check-harf.js`, which reports repeats and letters with few words.
 3. **Saved verdicts** from earlier checks.
 4. **The Claude API**, only for words not found above, when `ANTHROPIC_API_KEY` is set:
 

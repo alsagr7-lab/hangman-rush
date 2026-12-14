@@ -22,5 +22,11 @@
 ["flg-21",3,"Which country's flag is said to be the oldest national flag still in use?","علم أي دولة يُقال إنه أقدم علم وطني ما زال مستخدماً؟",["Denmark","Canada","Brazil","India"],["الدنمارك","كندا","البرازيل","الهند"]],
 ["flg-22",3,"What is shown in the middle of Argentina's flag?","ماذا يتوسط علم الأرجنتين؟",["The Sun of May","A condor","A star","A mountain"],["شمس مايو","طائر كندور","نجمة","جبل"]],
 ["flg-23",3,"Which country's flag has a yin-yang symbol and four trigrams?","علم أي دولة يحمل رمز الين واليانغ وأربعة رموز ثلاثية؟",["South Korea","Japan","China","Mongolia"],["كوريا الجنوبية","اليابان","الصين","منغوليا"]],
-["flg-24",3,"The UAE flag is red, green, white and which other colour?","علم الإمارات أحمر وأخضر وأبيض ولون آخر، ما هو؟",["Black","Blue","Yellow","Gold"],["الأسود","الأزرق","الأصفر","الذهبي"]]
+["flg-24",3,"The UAE flag is red, green, white and which other colour?","علم الإمارات أحمر وأخضر وأبيض ولون آخر، ما هو؟",["Black","Blue","Yellow","Gold"],["الأسود","الأزرق","الأصفر","الذهبي"]],
+["flg-25",1,"Which colours make up the flag of Germany?","ما الألوان التي يتكوّن منها علم ألمانيا؟",["Black, red and gold","Black, red and white","Red, white and blue","Green, white and red"],["الأسود والأحمر والذهبي","الأسود والأحمر والأبيض","الأحمر والأبيض والأزرق","الأخضر والأبيض والأحمر"]],
+["flg-26",2,"How many yellow stars are on the flag of China?","كم نجمة صفراء على علم الصين؟",["5","1","4","7"],["5","1","4","7"]],
+["flg-27",2,"The flag of Bangladesh has a red circle on which colour?","يحمل علم بنغلاديش دائرة حمراء على أي لون؟",["Green","White","Blue","Yellow"],["الأخضر","الأبيض","الأزرق","الأصفر"]],
+["flg-28",2,"Which bird is in the middle of Egypt's flag?","أي طائر يتوسط علم مصر؟",["An eagle","A dove","A peacock","An owl"],["نسر","حمامة","طاووس","بومة"]],
+["flg-29",3,"Which country's flag shows a white dragon?","علم أي دولة يُظهر تنيناً أبيض؟",["Bhutan","Nepal","China","Vietnam"],["بوتان","نيبال","الصين","فيتنام"]],
+["flg-30",2,"Which flag is green with a white crescent and star and a white stripe at the hoist?","أي علم أخضر يحمل هلالاً ونجمة باللون الأبيض وشريطاً أبيض بجانب السارية؟",["Pakistan","Algeria","Turkey","Mauritania"],["باكستان","الجزائر","تركيا","موريتانيا"]]
 ]

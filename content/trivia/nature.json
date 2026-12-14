@@ -22,5 +22,11 @@
 ["nat-21",3,"Which Saudi oasis is one of the largest date-palm oases in the world?","أي واحة سعودية من أكبر واحات النخيل في العالم؟",["Al-Ahsa","AlUla","Tabuk","Najran"],["الأحساء","العُلا","تبوك","نجران"]],
 ["nat-22",3,"What gives autumn leaves their yellow and orange colours?","ما الذي يمنح أوراق الخريف لونها الأصفر والبرتقالي؟",["Carotenoid pigments","More chlorophyll","Water","Salt"],["أصباغ الكاروتين","زيادة الكلوروفيل","الماء","الملح"]],
 ["nat-23",3,"How do many desert plants reduce water loss?","كيف تقلل كثير من النباتات الصحراوية فقدان الماء؟",["Small or waxy leaves","Huge thin leaves","Floating roots","Flowering all year"],["أوراق صغيرة أو شمعية","أوراق ضخمة رقيقة","جذور طافية","الإزهار طوال العام"]],
-["nat-24",3,"Which desert tree is the national tree of the UAE?","أي شجرة صحراوية هي الشجرة الوطنية للإمارات؟",["Ghaf","Sidr","Acacia","Date palm"],["الغاف","السدر","الطلح","النخلة"]]
+["nat-24",3,"Which desert tree is the national tree of the UAE?","أي شجرة صحراوية هي الشجرة الوطنية للإمارات؟",["Ghaf","Sidr","Acacia","Date palm"],["الغاف","السدر","الطلح","النخلة"]],
+["nat-25",1,"How can you tell the age of a tree after it has been cut down?","كيف تعرف عمر الشجرة بعد قطعها؟",["Count the rings in its trunk","Count its leaves","Measure its height","Weigh its roots"],["بعدّ الحلقات في جذعها","بعدّ أوراقها","بقياس طولها","بوزن جذورها"]],
+["nat-26",2,"What is moving pollen from one flower to another called?","ماذا يُسمّى نقل حبوب اللقاح من زهرة إلى أخرى؟",["Pollination","Germination","Photosynthesis","Evaporation"],["التلقيح","الإنبات","البناء الضوئي","التبخر"]],
+["nat-27",2,"What are trees that lose all their leaves each autumn called?","ماذا تُسمّى الأشجار التي تُسقط أوراقها كلها في كل خريف؟",["Deciduous","Evergreen","Succulent","Aquatic"],["متساقطة الأوراق","دائمة الخضرة","عصارية","مائية"]],
+["nat-28",2,"The Venus flytrap is what kind of plant?","ما نوع نبات «مصيدة فينوس» (صائدة الذباب)؟",["Carnivorous (insect-eating)","Aquatic","Parasitic","Climbing"],["آكل للحشرات","مائي","طفيلي","متسلق"]],
+["nat-29",3,"What are the tiny pores on leaves that let gases in and out called?","ماذا تُسمّى الفتحات الدقيقة في أوراق النبات التي تسمح بدخول الغازات وخروجها؟",["Stomata","Chloroplasts","Root hairs","Veins"],["الثغور","البلاستيدات الخضراء","الشعيرات الجذرية","العروق"]],
+["nat-30",3,"Which plant tissue carries water up from the roots?","أي نسيج نباتي ينقل الماء من الجذور إلى أعلى النبات؟",["Xylem","Phloem","Cortex","Epidermis"],["الخشب","اللحاء","القشرة","البشرة"]]
 ]

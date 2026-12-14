@@ -22,5 +22,11 @@
 ["brd-21",3,"Which Saudi company is the world's largest oil producer?","أي شركة سعودية هي أكبر منتج للنفط في العالم؟",["Aramco","SABIC","Ma'aden","ACWA Power"],["أرامكو","سابك","معادن","أكوا باور"]],
 ["brd-22",3,"In which city was Coca-Cola first made?","في أي مدينة صُنعت كوكاكولا لأول مرة؟",["Atlanta","New York","Chicago","Los Angeles"],["أتلانتا","نيويورك","شيكاغو","لوس أنجلوس"]],
 ["brd-23",3,"Which country does Nestlé come from?","من أي دولة شركة نستله؟",["Switzerland","France","Belgium","Netherlands"],["سويسرا","فرنسا","بلجيكا","هولندا"]],
-["brd-24",3,"What is the name of Google's parent company?","ما اسم الشركة الأم لغوغل؟",["Alphabet","Meta","Verizon","Oracle"],["ألفابت","ميتا","فيرايزون","أوراكل"]]
+["brd-24",3,"What is the name of Google's parent company?","ما اسم الشركة الأم لغوغل؟",["Alphabet","Meta","Verizon","Oracle"],["ألفابت","ميتا","فيرايزون","أوراكل"]],
+["brd-25",1,"Which fast-food chain has its founder, Colonel Sanders, on its logo?","أي سلسلة وجبات سريعة يظهر مؤسسها «الكولونيل ساندرز» على شعارها؟",["KFC","McDonald's","Popeyes","Burger King"],["كنتاكي","ماكدونالدز","بوبايز","برجر كنج"]],
+["brd-26",2,"Which country does the clothing brand Zara come from?","من أي دولة علامة الأزياء زارا؟",["Spain","Italy","France","Sweden"],["إسبانيا","إيطاليا","فرنسا","السويد"]],
+["brd-27",2,"Which company makes the Kindle e-reader?","أي شركة تصنع قارئ الكتب الإلكترونية «كيندل»؟",["Amazon","Apple","Google","Sony"],["أمازون","آبل","غوغل","سوني"]],
+["brd-28",2,"The Saudi retailer Jarir is best known for selling what?","بماذا تشتهر متاجر جرير السعودية؟",["Books, stationery and electronics","Groceries","Furniture","Car parts"],["الكتب والقرطاسية والإلكترونيات","المواد الغذائية","الأثاث","قطع غيار السيارات"]],
+["brd-29",3,"Which sports brand did Rudolf Dassler, brother of Adidas founder Adi Dassler, found?","أي علامة رياضية أسسها رودولف داسلر، شقيق مؤسس أديداس؟",["Puma","Reebok","Fila","Umbro"],["بوما","ريبوك","فيلا","أمبرو"]],
+["brd-30",3,"What was Google's original name when it began in 1996?","ما الاسم الأول لمحرك بحث غوغل عند انطلاقه عام 1996؟",["BackRub","Googol","Yahoo","AltaVista"],["باك رب","غوغول","ياهو","ألتافيستا"]]
 ]

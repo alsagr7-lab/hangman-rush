@@ -22,5 +22,11 @@
 ["arb-21",3,"What is the plural of 'jabal' (جبل, mountain)?","ما جمع كلمة «جبل» الأشهر؟",["Jibal (جبال)","Jabalat (جبلات)","Jawabil (جوابل)","Jaba'il (جبائل)"],["جبال","جبلات","جوابل","جبائل"]],
 ["arb-22",3,"Which mark doubles a letter in Arabic writing?","ما العلامة التي تدل على تضعيف الحرف في الكتابة العربية؟",["Shadda","Sukun","Fatha","Tanwin"],["الشدّة","السكون","الفتحة","التنوين"]],
 ["arb-23",3,"Which poet was called the 'Prince of Poets'?","أي شاعر لُقّب بأمير الشعراء؟",["Ahmed Shawqi","Hafez Ibrahim","Nizar Qabbani","Mahmoud Darwish"],["أحمد شوقي","حافظ إبراهيم","نزار قباني","محمود درويش"]],
-["arb-24",3,"In Arabic grammar, what is a sentence that starts with a verb called?","في النحو العربي، ماذا تُسمّى الجملة التي تبدأ بفعل؟",["Verbal sentence","Nominal sentence","Conditional sentence","Relative clause"],["الجملة الفعلية","الجملة الاسمية","الجملة الشرطية","جملة الصلة"]]
+["arb-24",3,"In Arabic grammar, what is a sentence that starts with a verb called?","في النحو العربي، ماذا تُسمّى الجملة التي تبدأ بفعل؟",["Verbal sentence","Nominal sentence","Conditional sentence","Relative clause"],["الجملة الفعلية","الجملة الاسمية","الجملة الشرطية","جملة الصلة"]],
+["arb-25",1,"Which Arabic letter has two dots below it?","أي حرف عربي تحته نقطتان؟",["Ya (ي)","Ta (ت)","Qaf (ق)","Tha (ث)"],["الياء","التاء","القاف","الثاء"]],
+["arb-26",2,"What is the plural of 'qalam' (قلم, pen)?","ما جمع كلمة «قلم»؟",["Aqlam (أقلام)","Qalamat (قلمات)","Qulum (قلوم)","Qawalim (قوالم)"],["أقلام","قلمات","قلوم","قوالم"]],
+["arb-27",2,"Which mark adds an 'n' sound to the end of an Arabic word?","ما العلامة التي تضيف صوت النون إلى آخر الكلمة العربية؟",["Tanwin","Shadda","Sukun","Madda"],["التنوين","الشدّة","السكون","المدّة"]],
+["arb-28",3,"Which of these is a 'sun letter' (حرف شمسي)?","أي من هذه الحروف حرف شمسي؟",["Ra (ر)","Ba (ب)","Qaf (ق)","Mim (م)"],["الراء","الباء","القاف","الميم"]],
+["arb-29",3,"In Arabic grammar, what is the first noun of a nominal sentence called?","في النحو العربي، ماذا يُسمّى الاسم الذي تبدأ به الجملة الاسمية؟",["Mubtada' (subject)","Khabar (predicate)","Fa'il (doer)","Maf'ul bihi (object)"],["المبتدأ","الخبر","الفاعل","المفعول به"]],
+["arb-30",2,"What is the plural of 'madrasa' (مدرسة, school)?","ما جمع كلمة «مدرسة»؟",["Madaris (مدارس)","Durus (دروس)","Mudarrisun (مدرسون)","Madarisat (مدارسات)"],["مدارس","دروس","مدرّسون","مدارسات"]]
 ]

@@ -22,5 +22,11 @@
 ["bod-21",3,"What is normal human body temperature, roughly?","كم تبلغ درجة حرارة جسم الإنسان الطبيعية تقريباً؟",["37 °C","35 °C","39 °C","40 °C"],["37 °م","35 °م","39 °م","40 °م"]],
 ["bod-22",3,"How many pairs of ribs do humans usually have?","كم زوجاً من الأضلاع لدى الإنسان عادةً؟",["12","10","14","11"],["12","10","14","11"]],
 ["bod-23",3,"What connects muscles to bones?","ما الذي يربط العضلات بالعظام؟",["Tendons","Ligaments","Cartilage","Nerves"],["الأوتار","الأربطة","الغضاريف","الأعصاب"]],
-["bod-24",3,"Roughly how many litres of blood are in an adult's body?","كم لتراً من الدم في جسم الإنسان البالغ تقريباً؟",["5","2","10","15"],["5","2","10","15"]]
+["bod-24",3,"Roughly how many litres of blood are in an adult's body?","كم لتراً من الدم في جسم الإنسان البالغ تقريباً؟",["5","2","10","15"],["5","2","10","15"]],
+["bod-25",1,"Which organs do we breathe with?","بأي عضو في الجسم نتنفس؟",["Lungs","Heart","Stomach","Kidneys"],["الرئتان","القلب","المعدة","الكليتان"]],
+["bod-26",2,"Which dome-shaped muscle under the lungs helps us breathe?","ما العضلة المقبّبة تحت الرئتين التي تساعدنا على التنفس؟",["Diaphragm","Biceps","Triceps","Calf muscle"],["الحجاب الحاجز","العضلة ذات الرأسين","العضلة ذات الرؤوس الثلاثة","عضلة الساق"]],
+["bod-27",2,"In which organ is most food digested and absorbed?","في أي عضو يُهضم معظم الطعام ويُمتص؟",["Small intestine","Stomach","Large intestine","Oesophagus"],["الأمعاء الدقيقة","المعدة","الأمعاء الغليظة","المريء"]],
+["bod-28",2,"Which part of the blood helps it to clot?","أي مكوّنات الدم يساعد على تجلّطه؟",["Platelets","Red blood cells","White blood cells","Haemoglobin"],["الصفائح الدموية","كريات الدم الحمراء","كريات الدم البيضاء","الهيموغلوبين"]],
+["bod-29",3,"What is the hardest substance in the human body?","ما أصلب مادة في جسم الإنسان؟",["Tooth enamel","Thigh bone","Skull bone","Fingernail"],["مينا الأسنان","عظمة الفخذ","عظم الجمجمة","ظفر الإصبع"]],
+["bod-30",3,"What is the largest muscle in the human body?","ما أكبر عضلة في جسم الإنسان؟",["Gluteus maximus","Biceps","Heart","Tongue"],["العضلة الألوية الكبرى","العضلة ذات الرأسين","القلب","اللسان"]]
 ]

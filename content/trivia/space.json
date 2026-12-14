@@ -25,5 +25,11 @@
 ["spc-24",3,"What causes the Moon's phases?","ما سبب أطوار القمر؟",["How much of its sunlit side we see","Earth's shadow","Clouds","The Moon getting smaller"],["الجزء المضاء الذي نراه منه","ظل الأرض","الغيوم","تقلّص حجم القمر"]],
 ["spc-25",1,"What is a group of stars that forms a pattern called?","ماذا تُسمّى مجموعة النجوم التي تشكّل نمطاً معيناً؟",["Constellation","Galaxy","Nebula","Black hole"],["كوكبة","مجرة","سديم","ثقب أسود"]],
 ["spc-26",3,"What is the name of the UAE's Mars mission?","ما اسم مهمة الإمارات إلى المريخ؟",["Hope","Rashid","Falcon","Explorer"],["مسبار الأمل","راشد","الصقر","المستكشف"]],
-["spc-27",2,"Which country runs the space agency ISRO?","أي دولة تدير وكالة الفضاء ISRO؟",["India","Indonesia","Israel","Iran"],["الهند","إندونيسيا","إسرائيل","إيران"]]
+["spc-27",2,"Which country runs the space agency ISRO?","أي دولة تدير وكالة الفضاء ISRO؟",["India","Indonesia","Israel","Iran"],["الهند","إندونيسيا","إسرائيل","إيران"]],
+["spc-28",1,"Which planet is farthest from the Sun?","أي كوكب هو الأبعد عن الشمس؟",["Neptune","Uranus","Saturn","Jupiter"],["نبتون","أورانوس","زحل","المشتري"]],
+["spc-29",2,"In 1963, who became the first woman in space?","من أصبحت أول امرأة تصعد إلى الفضاء عام 1963؟",["Valentina Tereshkova","Sally Ride","Mae Jemison","Svetlana Savitskaya"],["فالنتينا تيريشكوفا","سالي رايد","ماي جيميسون","سفيتلانا سافيتسكايا"]],
+["spc-30",3,"What is the largest moon in the solar system?","ما أكبر قمر في المجموعة الشمسية؟",["Ganymede","Titan","Callisto","Io"],["غانيميد","تيتان","كاليستو","آيو"]],
+["spc-31",2,"The main asteroid belt lies between which two planets?","يقع حزام الكويكبات الرئيسي بين أي كوكبين؟",["Mars and Jupiter","Earth and Mars","Jupiter and Saturn","Venus and Earth"],["المريخ والمشتري","الأرض والمريخ","المشتري وزحل","الزهرة والأرض"]],
+["spc-32",3,"What is the boundary around a black hole, past which nothing can escape, called?","ما اسم الحدّ المحيط بالثقب الأسود الذي لا يفلت منه شيء بعد تجاوزه؟",["Event horizon","Accretion disc","Singularity","Corona"],["أفق الحدث","قرص التراكم","نقطة التفرّد","الهالة"]],
+["spc-33",3,"Halley's Comet can be seen from Earth about once every how many years?","يمكن رؤية مذنب هالي من الأرض مرة كل كم سنة تقريباً؟",["76","12","150","300"],["76","12","150","300"]]
 ]

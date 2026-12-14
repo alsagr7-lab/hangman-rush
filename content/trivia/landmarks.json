@@ -22,5 +22,11 @@
 ["lnd-21",3,"In which country is Angkor Wat?","في أي دولة يقع معبد أنكور وات؟",["Cambodia","Thailand","Vietnam","Laos"],["كمبوديا","تايلاند","فيتنام","لاوس"]],
 ["lnd-22",3,"The 'Edge of the World' cliffs are near which Saudi city?","بالقرب من أي مدينة سعودية تقع منحدرات «حافة العالم»؟",["Riyadh","Abha","Tabuk","Jeddah"],["الرياض","أبها","تبوك","جدة"]],
 ["lnd-23",3,"In which year was the Eiffel Tower completed?","في أي سنة اكتمل بناء برج إيفل؟",["1889","1901","1850","1923"],["1889","1901","1850","1923"]],
-["lnd-24",3,"In which country is Stonehenge?","في أي دولة يقع ستونهنج؟",["England","Ireland","France","Scotland"],["إنجلترا","أيرلندا","فرنسا","اسكتلندا"]]
+["lnd-24",3,"In which country is Stonehenge?","في أي دولة يقع ستونهنج؟",["England","Ireland","France","Scotland"],["إنجلترا","أيرلندا","فرنسا","اسكتلندا"]],
+["lnd-25",1,"In which city is the Golden Gate Bridge?","في أي مدينة يقع جسر البوابة الذهبية؟",["San Francisco","Los Angeles","Seattle","Chicago"],["سان فرانسيسكو","لوس أنجلوس","سياتل","شيكاغو"]],
+["lnd-26",2,"In which city is the Acropolis?","في أي مدينة يقع الأكروبوليس؟",["Athens","Rome","Istanbul","Cairo"],["أثينا","روما","إسطنبول","القاهرة"]],
+["lnd-27",3,"Which architect designed the Sagrada Família in Barcelona?","أي معماري صمّم كنيسة ساغرادا فاميليا في برشلونة؟",["Antoni Gaudí","Le Corbusier","Gustave Eiffel","Frank Lloyd Wright"],["أنطوني غاودي","لو كوربوزييه","غوستاف إيفل","فرانك لويد رايت"]],
+["lnd-28",2,"In which country is the Maya city of Chichén Itzá?","في أي دولة تقع مدينة تشيتشن إيتزا التابعة لحضارة المايا؟",["Mexico","Peru","Guatemala","Colombia"],["المكسيك","بيرو","غواتيمالا","كولومبيا"]],
+["lnd-29",3,"Which of the Seven Wonders of the Ancient World still stands today?","أي من عجائب الدنيا السبع القديمة ما زال قائماً حتى اليوم؟",["Great Pyramid of Giza","Lighthouse of Alexandria","Hanging Gardens of Babylon","Colossus of Rhodes"],["الهرم الأكبر في الجيزة","منارة الإسكندرية","حدائق بابل المعلقة","تمثال رودس العملاق"]],
+["lnd-30",2,"Which Dubai landmark is shaped like a ship's sail?","أي معلم في دبي صُمّم على شكل شراع سفينة؟",["Burj Al Arab","Burj Khalifa","Dubai Frame","Museum of the Future"],["برج العرب","برج خليفة","برواز دبي","متحف المستقبل"]]
 ]
