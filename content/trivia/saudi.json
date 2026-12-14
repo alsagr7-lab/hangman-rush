@@ -25,5 +25,11 @@
 ["ksa-24",1,"What colour is the background of the Saudi flag?","ما لون خلفية العلم السعودي؟",["Green","White","Black","Red"],["الأخضر","الأبيض","الأسود","الأحمر"]],
 ["ksa-25",1,"In which Saudi region is the city of Unaizah?","في أي منطقة سعودية تقع مدينة عنيزة؟",["Al-Qassim","Asir","Jazan","Tabuk"],["القصيم","عسير","جازان","تبوك"]],
 ["ksa-26",2,"Which city is the capital of the Asir region?","ما عاصمة منطقة عسير؟",["Abha","Khamis Mushait","Najran","Al-Baha"],["أبها","خميس مشيط","نجران","الباحة"]],
-["ksa-27",2,"What is the Saudi stock exchange called?","ما اسم سوق الأسهم السعودية؟",["Tadawul","Nasdaq Dubai","Boursa","Masdar"],["تداول","ناسداك دبي","البورصة","مصدر"]]
+["ksa-27",2,"What is the Saudi stock exchange called?","ما اسم سوق الأسهم السعودية؟",["Tadawul","Nasdaq Dubai","Boursa","Masdar"],["تداول","ناسداك دبي","البورصة","مصدر"]],
+["ksa-28",1,"King Fahd's Fountain is in which city?","في أي مدينة تقع نافورة الملك فهد؟",["Jeddah","Riyadh","Dammam","Medina"],["جدة","الرياض","الدمام","المدينة المنورة"]],
+["ksa-29",2,"What is the capital of Saudi Arabia's Eastern Province?","ما عاصمة المنطقة الشرقية في السعودية؟",["Dammam","Khobar","Al-Ahsa","Jubail"],["الدمام","الخبر","الأحساء","الجبيل"]],
+["ksa-30",3,"The Farasan Islands belong to which Saudi region?","تتبع جزر فرسان أي منطقة سعودية؟",["Jazan","Asir","Makkah","Tabuk"],["جازان","عسير","مكة المكرمة","تبوك"]],
+["ksa-31",2,"Qiddiya, a giant entertainment and sports project, is being built near which city?","يُبنى مشروع القدية الضخم للترفيه والرياضة قرب أي مدينة؟",["Riyadh","Jeddah","Abha","Tabuk"],["الرياض","جدة","أبها","تبوك"]],
+["ksa-32",3,"Ithra, the King Abdulaziz Center for World Culture, is in which city?","في أي مدينة يقع مركز الملك عبدالعزيز الثقافي العالمي (إثراء)؟",["Dhahran","Riyadh","Jeddah","Jubail"],["الظهران","الرياض","جدة","الجبيل"]],
+["ksa-33",2,"Maraya, the huge mirror-covered concert hall, is in which place?","في أي مكان تقع قاعة «مرايا» المكسوّة بالمرايا؟",["AlUla","NEOM","Diriyah","Abha"],["العُلا","نيوم","الدرعية","أبها"]]
 ]

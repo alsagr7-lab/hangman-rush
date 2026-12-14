@@ -25,5 +25,11 @@
 ["sci-24",2,"What is the unit of force?","ما وحدة قياس القوة؟",["Newton","Joule","Pascal","Watt"],["النيوتن","الجول","الباسكال","الواط"]],
 ["sci-25",3,"Which is the lightest noble gas?","ما أخف الغازات النبيلة؟",["Helium","Neon","Argon","Xenon"],["الهيليوم","النيون","الأرغون","الزينون"]],
 ["sci-26",2,"Which organ makes insulin?","أي عضو يفرز الإنسولين؟",["Pancreas","Liver","Kidney","Stomach"],["البنكرياس","الكبد","الكلية","المعدة"]],
-["sci-27",3,"Sound travels fastest through which of these?","ينتقل الصوت أسرع عبر أي مما يلي؟",["Steel","Water","Air","A vacuum"],["الفولاذ","الماء","الهواء","الفراغ"]]
+["sci-27",3,"Sound travels fastest through which of these?","ينتقل الصوت أسرع عبر أي مما يلي؟",["Steel","Water","Air","A vacuum"],["الفولاذ","الماء","الهواء","الفراغ"]],
+["sci-28",1,"Which force pulls objects towards the ground?","ما القوة التي تجذب الأجسام نحو الأرض؟",["Gravity","Magnetism","Friction","Air resistance"],["الجاذبية","المغناطيسية","الاحتكاك","مقاومة الهواء"]],
+["sci-29",2,"Which scientist is known for creating the periodic table in 1869?","أي عالم يُعرف بوضع الجدول الدوري عام 1869؟",["Dmitri Mendeleev","John Dalton","Antoine Lavoisier","Ernest Rutherford"],["ديمتري مندلييف","جون دالتون","أنطوان لافوازييه","إرنست رذرفورد"]],
+["sci-30",2,"Which metal is liquid at room temperature?","أي فلز يكون سائلاً في درجة حرارة الغرفة؟",["Mercury","Lead","Sodium","Tin"],["الزئبق","الرصاص","الصوديوم","القصدير"]],
+["sci-31",3,"What is the most abundant element in Earth's crust?","ما أكثر العناصر وفرةً في القشرة الأرضية؟",["Oxygen","Silicon","Iron","Aluminium"],["الأكسجين","السيليكون","الحديد","الألومنيوم"]],
+["sci-32",2,"Which of these particles has no electric charge?","أي من هذه الجسيمات لا يحمل شحنة كهربائية؟",["Neutron","Proton","Electron","Positron"],["النيوترون","البروتون","الإلكترون","البوزيترون"]],
+["sci-33",2,"Which element has the chemical symbol K?","أي عنصر رمزه الكيميائي K؟",["Potassium","Krypton","Calcium","Carbon"],["البوتاسيوم","الكريبتون","الكالسيوم","الكربون"]]
 ]

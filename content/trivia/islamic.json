@@ -22,5 +22,11 @@
 ["isl-21",3,"Which of these surahs is named after an insect?","أي من هذه السور سُمّيت باسم حشرة؟",["An-Naml","Al-Fil","Al-Baqarah","Al-An'am"],["النمل","الفيل","البقرة","الأنعام"]],
 ["isl-22",3,"How many rak'ahs is the obligatory Fajr prayer?","كم ركعة صلاة الفجر المفروضة؟",["2","4","3","1"],["2","4","3","1"]],
 ["isl-23",3,"Who was the Prophet's first wife?","من أولى زوجات النبي ﷺ؟",["Khadijah","Aisha","Hafsa","Sawdah"],["خديجة","عائشة","حفصة","سودة"]],
-["isl-24",3,"Which prophet is known for his patience through long illness?","أي نبي اشتهر بالصبر على المرض الطويل؟",["Ayyub","Yaqub","Ishaq","Idris"],["أيوب","يعقوب","إسحاق","إدريس"]]
+["isl-24",3,"Which prophet is known for his patience through long illness?","أي نبي اشتهر بالصبر على المرض الطويل؟",["Ayyub","Yaqub","Ishaq","Idris"],["أيوب","يعقوب","إسحاق","إدريس"]],
+["isl-25",1,"Which angel brought the revelation to Prophet Muhammad ﷺ?","أي ملك نزل بالوحي على النبي محمد ﷺ؟",["Jibril","Mikail","Israfil","Malik"],["جبريل","ميكائيل","إسرافيل","مالك"]],
+["isl-26",2,"How many verses are in Surah Al-Fatiha?","كم عدد آيات سورة الفاتحة؟",["7","5","6","9"],["7","5","6","9"]],
+["isl-27",2,"Which prophet was given the Zabur (Psalms)?","أي نبي أُوتي الزبور؟",["Dawud","Musa","Isa","Sulayman"],["داود","موسى","عيسى","سليمان"]],
+["isl-28",2,"Where did the first revelation come to the Prophet ﷺ?","أين نزل الوحي أول مرة على النبي ﷺ؟",["Cave of Hira","Cave of Thawr","Mount Uhud","Mount Arafat"],["غار حراء","غار ثور","جبل أحد","جبل عرفات"]],
+["isl-29",3,"Who is the only woman mentioned by name in the Quran?","من المرأة الوحيدة التي ذُكر اسمها صراحةً في القرآن الكريم؟",["Maryam","Khadijah","Hawwa","Asiya"],["مريم","خديجة","حواء","آسية"]],
+["isl-30",3,"Which prophet was sent to the people of 'Ad?","أي نبي أُرسل إلى قوم عاد؟",["Hud","Salih","Shu'ayb","Lut"],["هود","صالح","شعيب","لوط"]]
 ]

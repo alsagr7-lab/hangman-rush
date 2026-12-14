@@ -24,5 +24,11 @@
 ["food-23",2,"Which country produces the most coffee?","أي دولة تنتج أكبر كمية من البن؟",["Brazil","Colombia","Ethiopia","Yemen"],["البرازيل","كولومبيا","إثيوبيا","اليمن"]],
 ["food-24",3,"Wasabi is a close relative of which plant?","الوسابي قريب من أي نبات؟",["Horseradish","Ginger","Garlic","Chilli"],["الفجل الحار","الزنجبيل","الثوم","الفلفل الحار"]],
 ["food-25",3,"Which drink is made by fermenting sweet tea?","أي مشروب يُصنع بتخمير الشاي المحلّى؟",["Kombucha","Kefir","Ayran","Lassi"],["الكمبوتشا","الكفير","العيران","اللاسي"]],
-["food-26",2,"Mutabbal is mainly made from which vegetable?","يُصنع المتبل بشكل رئيسي من أي خضار؟",["Aubergine","Courgette","Pumpkin","Potato"],["الباذنجان","الكوسا","اليقطين","البطاطس"]]
+["food-26",2,"Mutabbal is mainly made from which vegetable?","يُصنع المتبل بشكل رئيسي من أي خضار؟",["Aubergine","Courgette","Pumpkin","Potato"],["الباذنجان","الكوسا","اليقطين","البطاطس"]],
+["food-27",1,"Kimchi is a famous dish from which country?","الكيمتشي طبق شهير من أي بلد؟",["Korea","Japan","China","Thailand"],["كوريا","اليابان","الصين","تايلاند"]],
+["food-28",2,"Couscous is a staple food of which region?","الكسكس من الأطعمة الأساسية في أي منطقة؟",["North Africa","East Asia","South America","Scandinavia"],["شمال أفريقيا","شرق آسيا","أمريكا الجنوبية","الدول الإسكندنافية"]],
+["food-29",3,"Freekeh is usually made from which grain, picked while still green?","تُصنع الفريكة عادةً من أي حبوب تُحصد وهي خضراء؟",["Wheat","Rice","Corn","Oats"],["القمح","الأرز","الذرة","الشوفان"]],
+["food-30",3,"Vanilla comes from the pods of which kind of plant?","تأتي الفانيلا من قرون أي نوع من النباتات؟",["An orchid","A palm","A cactus","A lily"],["الأوركيد","النخيل","الصبار","الزنبق"]],
+["food-31",2,"Halloumi cheese originally comes from which country?","من أي بلد يأتي جبن الحلوم في الأصل؟",["Cyprus","Lebanon","Italy","Egypt"],["قبرص","لبنان","إيطاليا","مصر"]],
+["food-32",2,"Koshari is a famous street food from which country?","الكشري من أشهر الأكلات الشعبية في أي بلد؟",["Egypt","Lebanon","Morocco","Iraq"],["مصر","لبنان","المغرب","العراق"]]
 ]

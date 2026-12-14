@@ -22,5 +22,11 @@
 ["mov-21",3,"Which was the first non-English-language film to win the Oscar for Best Picture?","ما أول فيلم بلغة غير الإنجليزية يفوز بأوسكار أفضل فيلم؟",["Parasite","Roma","Amélie","Life Is Beautiful"],["طفيلي","روما","إيميلي","الحياة جميلة"]],
 ["mov-22",3,"Which Egyptian actor starred in 'Lawrence of Arabia'?","أي ممثل مصري شارك في بطولة فيلم «لورنس العرب»؟",["Omar Sharif","Adel Emam","Ahmed Zaki","Rushdy Abaza"],["عمر الشريف","عادل إمام","أحمد زكي","رشدي أباظة"]],
 ["mov-23",3,"In 'The Matrix', which pill does Neo take?","في فيلم «المصفوفة»، أي حبة يأخذها نيو؟",["The red pill","The blue pill","The green pill","The white pill"],["الحبة الحمراء","الحبة الزرقاء","الحبة الخضراء","الحبة البيضاء"]],
-["mov-24",3,"Which streaming service released 'Stranger Things'?","أي منصة بث أصدرت مسلسل «أشياء غريبة»؟",["Netflix","Disney+","Amazon Prime Video","Apple TV+"],["نتفليكس","ديزني بلس","أمازون برايم فيديو","آبل تي في بلس"]]
+["mov-24",3,"Which streaming service released 'Stranger Things'?","أي منصة بث أصدرت مسلسل «أشياء غريبة»؟",["Netflix","Disney+","Amazon Prime Video","Apple TV+"],["نتفليكس","ديزني بلس","أمازون برايم فيديو","آبل تي في بلس"]],
+["mov-25",1,"What is the name of Harry Potter's snowy owl?","ما اسم البومة البيضاء لهاري بوتر؟",["Hedwig","Errol","Fawkes","Crookshanks"],["هيدويغ","إيرول","فوكس","كروكشانكس"]],
+["mov-26",2,"Which actor plays Captain Jack Sparrow in 'Pirates of the Caribbean'?","أي ممثل يؤدي دور الكابتن جاك سبارو في «قراصنة الكاريبي»؟",["Johnny Depp","Orlando Bloom","Brad Pitt","Tom Cruise"],["جوني ديب","أورلاندو بلوم","براد بيت","توم كروز"]],
+["mov-27",2,"In which fictional African country is 'Black Panther' set?","في أي دولة أفريقية خيالية تدور أحداث فيلم «النمر الأسود»؟",["Wakanda","Zamunda","Genovia","Sokovia"],["واكاندا","زاموندا","جينوفيا","سوكوفيا"]],
+["mov-28",3,"Who composed the music for 'Inception' (2010)?","من ألّف موسيقى فيلم «استهلال» (Inception) عام 2010؟",["Hans Zimmer","John Williams","Ennio Morricone","Howard Shore"],["هانز زيمر","جون ويليامز","إنيو موريكوني","هوارد شور"]],
+["mov-29",3,"In 'Back to the Future', which car becomes the time machine?","في فيلم «العودة إلى المستقبل»، أي سيارة تحوّلت إلى آلة زمن؟",["DeLorean","Ford Mustang","Volkswagen Beetle","Cadillac"],["دي لوريان","فورد موستانج","فولكس فاجن بيتل","كاديلاك"]],
+["mov-30",3,"Which 1972 Kuwaiti film portrays the hard life of pearl divers?","أي فيلم كويتي من عام 1972 يصوّر حياة غوّاصي اللؤلؤ القاسية؟",["Bas Ya Bahar","Darb Al-Zalaq","Wadjda","Al-Risalah"],["بس يا بحر","درب الزلق","وجدة","الرسالة"]]
 ]

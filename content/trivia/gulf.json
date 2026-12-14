@@ -22,5 +22,11 @@
 ["gul-21",3,"Nouakchott is the capital of which country?","نواكشوط عاصمة أي دولة؟",["Mauritania","Mali","Senegal","Morocco"],["موريتانيا","مالي","السنغال","المغرب"]],
 ["gul-22",3,"In which city is the Sultan Qaboos Grand Mosque?","في أي مدينة يقع جامع السلطان قابوس الأكبر؟",["Muscat","Salalah","Doha","Abu Dhabi"],["مسقط","صلالة","الدوحة","أبوظبي"]],
 ["gul-23",3,"In which country are the ruins of ancient Carthage?","في أي دولة تقع آثار قرطاج القديمة؟",["Tunisia","Libya","Algeria","Egypt"],["تونس","ليبيا","الجزائر","مصر"]],
-["gul-24",3,"Which GCC country has a coast on the Arabian Sea?","أي دولة خليجية تطل على بحر العرب؟",["Oman","United Arab Emirates","Qatar","Bahrain"],["عُمان","الإمارات","قطر","البحرين"]]
+["gul-24",3,"Which GCC country has a coast on the Arabian Sea?","أي دولة خليجية تطل على بحر العرب؟",["Oman","United Arab Emirates","Qatar","Bahrain"],["عُمان","الإمارات","قطر","البحرين"]],
+["gul-25",1,"What is the capital of the United Arab Emirates?","ما عاصمة دولة الإمارات العربية المتحدة؟",["Abu Dhabi","Dubai","Sharjah","Al Ain"],["أبوظبي","دبي","الشارقة","العين"]],
+["gul-26",2,"Which strait connects the Arabian Gulf with the Gulf of Oman?","أي مضيق يصل الخليج العربي بخليج عُمان؟",["Strait of Hormuz","Bab el-Mandeb","Strait of Tiran","The Bosphorus"],["مضيق هرمز","باب المندب","مضيق تيران","مضيق البوسفور"]],
+["gul-27",2,"In which country is the Wadi Rum desert?","في أي دولة تقع صحراء وادي رم؟",["Jordan","Oman","Egypt","Saudi Arabia"],["الأردن","عُمان","مصر","السعودية"]],
+["gul-28",2,"In which year was the United Arab Emirates founded?","في أي سنة تأسست دولة الإمارات العربية المتحدة؟",["1971","1961","1981","1991"],["1971","1961","1981","1991"]],
+["gul-29",3,"Which mountain range runs through northern Oman and the eastern UAE?","أي سلسلة جبلية تمتد في شمال عُمان وشرق الإمارات؟",["Al Hajar Mountains","Sarawat Mountains","Zagros Mountains","Atlas Mountains"],["جبال الحجر","جبال السروات","جبال زاغروس","جبال الأطلس"]],
+["gul-30",3,"In which country is the ancient port city of Byblos?","في أي دولة تقع مدينة جبيل (بيبلوس) الساحلية القديمة؟",["Lebanon","Syria","Tunisia","Jordan"],["لبنان","سوريا","تونس","الأردن"]]
 ]

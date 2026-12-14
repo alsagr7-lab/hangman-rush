@@ -25,5 +25,11 @@
 ["geo-24",3,"Which mountain range is the traditional border between Europe and Asia in Russia?","أي سلسلة جبلية تُعد الحد التقليدي بين أوروبا وآسيا في روسيا؟",["The Urals","The Alps","The Carpathians","The Caucasus"],["جبال الأورال","جبال الألب","جبال الكاربات","جبال القوقاز"]],
 ["geo-25",1,"The Panama Canal links the Atlantic Ocean to which ocean?","قناة بنما تصل المحيط الأطلسي بأي محيط؟",["Pacific","Indian","Arctic","Southern"],["المحيط الهادئ","المحيط الهندي","المحيط المتجمد الشمالي","المحيط الجنوبي"]],
 ["geo-26",2,"Nairobi is the capital of which country?","نيروبي عاصمة أي دولة؟",["Kenya","Uganda","Tanzania","Ethiopia"],["كينيا","أوغندا","تنزانيا","إثيوبيا"]],
-["geo-27",3,"Lake Victoria is shared by Uganda, Kenya and which other country?","تتقاسم أوغندا وكينيا بحيرة فيكتوريا مع أي دولة أخرى؟",["Tanzania","Rwanda","Ethiopia","Malawi"],["تنزانيا","رواندا","إثيوبيا","مالاوي"]]
+["geo-27",3,"Lake Victoria is shared by Uganda, Kenya and which other country?","تتقاسم أوغندا وكينيا بحيرة فيكتوريا مع أي دولة أخرى؟",["Tanzania","Rwanda","Ethiopia","Malawi"],["تنزانيا","رواندا","إثيوبيا","مالاوي"]],
+["geo-28",1,"Which ocean lies between Africa and Australia?","أي محيط يقع بين أفريقيا وأستراليا؟",["Indian","Atlantic","Pacific","Arctic"],["المحيط الهندي","المحيط الأطلسي","المحيط الهادئ","المحيط المتجمد الشمالي"]],
+["geo-29",2,"What is the capital of Brazil?","ما عاصمة البرازيل؟",["Brasília","Rio de Janeiro","São Paulo","Salvador"],["برازيليا","ريو دي جانيرو","ساو باولو","سلفادور"]],
+["geo-30",2,"Which country has the longest coastline in the world?","أي دولة تملك أطول ساحل في العالم؟",["Canada","Russia","Australia","Indonesia"],["كندا","روسيا","أستراليا","إندونيسيا"]],
+["geo-31",3,"What is the deepest lake in the world?","ما أعمق بحيرة في العالم؟",["Lake Baikal","Lake Tanganyika","Lake Superior","The Caspian Sea"],["بحيرة بايكال","بحيرة تنجانيقا","بحيرة سوبيريور","بحر قزوين"]],
+["geo-32",3,"Which river forms much of the border between the United States and Mexico?","أي نهر يشكّل جزءاً كبيراً من الحدود بين الولايات المتحدة والمكسيك؟",["Rio Grande","Colorado","Mississippi","Missouri"],["ريو غراندي","كولورادو","المسيسيبي","ميزوري"]],
+["geo-33",2,"What is the capital of Nigeria?","ما عاصمة نيجيريا؟",["Abuja","Lagos","Kano","Ibadan"],["أبوجا","لاغوس","كانو","إبادان"]]
 ]

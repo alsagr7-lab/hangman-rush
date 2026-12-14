@@ -25,5 +25,11 @@
 ["ani-24",2,"Snakes mainly use what to smell?","تستخدم الثعابين أي عضو بشكل رئيسي للشم؟",["Their tongue","Their ears","Their skin","Their eyes"],["لسانها","أذنيها","جلدها","عينيها"]],
 ["ani-25",1,"Which is the tallest animal?","ما أطول حيوان؟",["Giraffe","Elephant","Camel","Ostrich"],["الزرافة","الفيل","الجمل","النعامة"]],
 ["ani-26",2,"What is a female sheep called?","ماذا تُسمّى أنثى الخروف؟",["Ewe","Doe","Mare","Hen"],["نعجة","ظبية","فرس","دجاجة"]],
-["ani-27",3,"Which big cat can't fully pull its claws in?","أي من القطط الكبيرة لا يستطيع إخفاء مخالبه بالكامل؟",["Cheetah","Lion","Tiger","Leopard"],["الفهد الصياد","الأسد","النمر المخطّط","النمر المرقّط"]]
+["ani-27",3,"Which big cat can't fully pull its claws in?","أي من القطط الكبيرة لا يستطيع إخفاء مخالبه بالكامل؟",["Cheetah","Lion","Tiger","Leopard"],["الفهد الصياد","الأسد","النمر المخطّط","النمر المرقّط"]],
+["ani-28",1,"What is a baby goat called?","ماذا يُسمّى صغير الماعز؟",["Kid","Lamb","Calf","Foal"],["جدي","حمل","عجل","مهر"]],
+["ani-29",2,"Which bird can fly backwards?","أي طائر يستطيع الطيران إلى الخلف؟",["Hummingbird","Sparrow","Swallow","Kingfisher"],["الطائر الطنّان","العصفور","السنونو","الرفراف"]],
+["ani-30",2,"How many compartments does a cow's stomach have?","كم حجرة في معدة البقرة؟",["4","2","3","6"],["4","2","3","6"]],
+["ani-31",3,"What is the largest member of the deer family?","ما أكبر أفراد فصيلة الأيليات (الغزلان والأيائل)؟",["Moose","Reindeer","Red deer","Fallow deer"],["الموظ","الرنة","الأيل الأحمر","الأيل الأسمر"]],
+["ani-32",2,"What is the largest species of penguin?","ما أكبر أنواع البطاريق؟",["Emperor penguin","King penguin","Adélie penguin","Gentoo penguin"],["البطريق الإمبراطوري","البطريق الملكي","بطريق أديلي","بطريق جنتو"]],
+["ani-33",3,"The axolotl is what kind of animal?","إلى أي فئة من الحيوانات ينتمي الأكسولوتل؟",["Amphibian","Fish","Reptile","Mammal"],["البرمائيات","الأسماك","الزواحف","الثدييات"]]
 ]

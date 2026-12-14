@@ -26,5 +26,11 @@
 ["car-25",2,"What does 4x4 mean on a car?","ماذا يعني 4x4 في السيارة؟",["All four wheels can be driven","It has four seats and four doors","It has a four-cylinder engine","It has four gears"],["يمكن تشغيل العجلات الأربع كلها","فيها أربعة مقاعد وأربعة أبواب","محركها رباعي الأسطوانات","فيها أربع سرعات"]],
 ["car-26",2,"Who built the first practical petrol car, in 1886?","من صنع أول سيارة عملية تعمل بالبنزين عام 1886؟",["Karl Benz","Henry Ford","Ferdinand Porsche","Enzo Ferrari"],["كارل بنز","هنري فورد","فرديناند بورش","إنزو فيراري"]],
 ["car-27",2,"Which car did Henry Ford build on his famous assembly line?","أي سيارة صنعها هنري فورد على خط التجميع الشهير؟",["Model T","Model A","Mustang","Thunderbird"],["موديل تي","موديل إيه","موستانج","ثندربيرد"]],
-["car-28",3,"Supercar maker Koenigsegg comes from which country?","من أي دولة شركة كونيغسيغ للسيارات الخارقة؟",["Sweden","Norway","Denmark","Finland"],["السويد","النرويج","الدنمارك","فنلندا"]]
+["car-28",3,"Supercar maker Koenigsegg comes from which country?","من أي دولة شركة كونيغسيغ للسيارات الخارقة؟",["Sweden","Norway","Denmark","Finland"],["السويد","النرويج","الدنمارك","فنلندا"]],
+["car-29",2,"Volvo Cars was founded in which country?","في أي دولة تأسست شركة فولفو للسيارات؟",["Sweden","Germany","Netherlands","Switzerland"],["السويد","ألمانيا","هولندا","سويسرا"]],
+["car-30",1,"In a manual car, which pedal do you press to change gear?","في السيارة ذات ناقل الحركة اليدوي، أي دوّاسة تضغطها لتغيير السرعة؟",["The clutch","The brake","The accelerator","The parking brake"],["دوّاسة القابض (الكلتش)","دوّاسة المكابح","دوّاسة الوقود","فرامل الوقوف"]],
+["car-31",3,"Many Lamborghini models are named after what?","سُمّيت كثير من طرازات لامبورغيني بأسماء ماذا؟",["Fighting bulls","Winds","Italian cities","Racing drivers"],["ثيران المصارعة","الرياح","مدن إيطالية","سائقي السباقات"]],
+["car-32",2,"What does a car's catalytic converter mainly reduce?","ما الذي يقلّله المحوّل الحفّاز في السيارة بشكل رئيسي؟",["Harmful exhaust gases","Engine noise","Tyre wear","Engine heat"],["غازات العادم الضارة","ضجيج المحرك","تآكل الإطارات","حرارة المحرك"]],
+["car-33",3,"Subaru's logo shows which star cluster?","أي عنقود نجمي يظهر في شعار سوبارو؟",["The Pleiades","Orion's Belt","The Big Dipper","The Southern Cross"],["الثريا","حزام الجبّار","الدب الأكبر","الصليب الجنوبي"]],
+["car-34",2,"Which car maker's logo is known as the 'Blue Oval'?","أي شركة سيارات يُعرف شعارها باسم «البيضاوي الأزرق»؟",["Ford","Chevrolet","Peugeot","Renault"],["فورد","شيفروليه","بيجو","رينو"]]
 ]
