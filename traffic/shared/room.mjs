@@ -12,17 +12,17 @@ export const grid = i => ({ s: 14 + (i % 2) * 16 + Math.floor(i / 5) * 34, d: ((
 const clean = s => String(s ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g, '').trim().slice(0, 12);
 
 export class Room {
-  constructor(code, now, rand = Math.random) { this.code = code; this.rand = rand; this.players = []; this.hubs = new Set(); this.opt = { secs: 90, level: 1, bots: 0 }; this.phase = 'lobby'; this.seed = 1; this.t0 = 0; this.host = null; this.hostUid = ''; this.res = null; this.round = 0; this.last = now; this.tick = 0; this.prev = now; }
+  constructor(code, now, rand = Math.random) { this.code = code; this.rand = rand; this.players = []; this.hubs = new Set(); this.opt = { secs: 90, level: 1, bots: 0 }; this.phase = 'lobby'; this.seed = 1; this.t0 = 0; this.host = null; this.res = null; this.round = 0; this.last = now; this.tick = 0; this.prev = now; }
   free() { const u = new Set(this.players.map(p => p.n)); for (let i = 0; i < ALL; i++) if (!u.has(i)) return i; return -1; }
   freeSlot() { const u = new Set(this.players.map(p => p.g)); for (let i = 0; i < MAX; i++) if (!u.has(i)) return i; return -1; }
   drivers() { return this.players.filter(p => p.g >= 0); }
   send(c, m) { try { c.send(JSON.stringify(m)); } catch { } }
   all(m) { const s = JSON.stringify(m); for (const c of this.conns()) try { c.send(s); } catch { } }
   *conns() { for (const p of this.players) if (p.c) yield p.c; yield* this.hubs; }
-  info() { return { t: 'room', code: this.code, phase: this.phase, opt: this.opt, seed: this.seed, t0: this.t0, host: this.host, round: this.round, res: this.res, hubs: this.hubs.size, p: this.players.map(p => ({ n: p.n, g: p.g >= 0 ? p.g : -1, uid: p.uid || '', name: p.name, car: p.car, bot: p.bot ? 1 : 0, on: p.bot || p.c ? 1 : 0, wins: p.wins })) }; }
+  info() { return { t: 'room', code: this.code, phase: this.phase, opt: this.opt, seed: this.seed, t0: this.t0, host: this.host, round: this.round, res: this.res, hubs: this.hubs.size, p: this.players.map(p => ({ n: p.n, g: p.g >= 0 ? p.g : -1, name: p.name, car: p.car, bot: p.bot ? 1 : 0, on: p.bot || p.c ? 1 : 0, wins: p.wins })) }; }
   tell() { this.all(this.info()); }
-  // the party's host runs the round when they're here (the big screen says who that is); otherwise whoever came first
-  fixHost() { const w = this.hostUid && this.players.find(p => p.c && p.uid === this.hostUid); if (w) { this.host = w.n; return; } const h = this.players.find(p => p.n === this.host); if (!h || !h.c) { const q = this.players.find(p => p.c); this.host = q ? q.n : null; } }
+  // whoever came first runs the round; when they leave, the next one does
+  fixHost() { const h = this.players.find(p => p.n === this.host); if (!h || !h.c) { const q = this.players.find(p => p.c); this.host = q ? q.n : null; } }
   // returns an error word, or nothing
   join(c, m, now) {
     this.last = now;
@@ -36,7 +36,6 @@ export class Room {
       if (this.phase === 'run') { if (this.drivers().length < MAX) p.g = this.freeSlot(); else p.sat = 1; }
     }
     p.c = c; p.name = clean(m.name) || 'Player ' + (p.n + 1); if (CARS[m.car]) p.car = m.car; c.p = p; c.room = this; p.gone = 0;
-    const uid = String(m.uid || '').slice(0, 40); if (/^[\w-]+$/.test(uid)) p.uid = uid;
     this.fixHost(); this.fill(); this.send(c, { t: 'you', n: p.n, score: this.phase === 'run' ? p.score : 0 }); this.tell();
   }
   leave(c, now) { this.hubs.delete(c); const p = c.p; if (p && p.c === c) { p.c = null; p.gone = now; } c.room = c.p = null; this.last = now; this.fixHost(); this.tell(); }
@@ -66,7 +65,6 @@ export class Room {
     else if (m.t === 'me' && p) { if (CARS[m.car] && this.phase !== 'run') p.car = m.car; if (m.name) p.name = clean(m.name) || p.name; this.tell(); }
     else if (m.t === 'set' && boss && this.phase !== 'run') { if (SECS.includes(m.secs)) this.opt.secs = m.secs; if ([0, 1, 2].includes(m.level)) this.opt.level = m.level; if (Number.isInteger(m.bots) && m.bots >= 0 && m.bots <= 5) { this.opt.bots = m.bots; this.fill(); } this.tell(); }
     else if (m.t === 'go' && boss) this.go(now);
-    else if (m.t === 'host' && c.hub) { const u = String(m.uid || '').slice(0, 40); if (u !== this.hostUid && (!u || /^[\w-]+$/.test(u))) { this.hostUid = u; this.fixHost(); this.tell(); } }
     else if (m.t === 'lobby' && boss && this.phase === 'results') { this.phase = 'lobby'; this.tell(); }
   }
   // about 12 times a second

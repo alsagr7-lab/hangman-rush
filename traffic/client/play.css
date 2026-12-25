@@ -31,9 +31,7 @@ h2{font-size:18px;font-weight:900;margin:18px 0 8px}#res h2{font-size:28px;line-
 @media(min-aspect-ratio:1/1){.panel{inset:0 auto 0 0;width:min(46vw,480px);max-height:none!important;border-radius:0 22px 22px 0}#board{max-width:176px;gap:2px}#board li{grid-template-columns:14px 1fr auto;padding:2px 7px 2px 4px}#board i{width:13px!important;height:13px!important}#board span{display:none}#board .me span{display:block;grid-column:3}#board small{grid-column:3;white-space:nowrap}#combo{top:calc(70px + var(--t))}#note{top:calc(134px + var(--t))}.pad{width:min(17vw,118px)}}
 @media(pointer:fine){.pad{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-/* in a party the phone joins by itself as its party name: no form, no room code */
-.party #jf,.party .head>div{display:none}
-/* sitting out a round of a big party */
+/* sitting out a round (more than eight people take turns) */
 #watch{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(170px + var(--b));background:#15130fd9;color:#fff;border-radius:14px;padding:8px 16px;text-align:center;pointer-events:none;max-width:min(92vw,520px);display:grid;gap:2px;z-index:5}
 #watch b{font-size:17px;font-weight:900}#watch span{font-size:13px;opacity:.9}
 .watching #combo{opacity:.85}

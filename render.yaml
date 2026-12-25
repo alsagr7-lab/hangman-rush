@@ -74,10 +74,3 @@ services:
       - path: /*
         name: Cloudflare-CDN-Cache-Control
         value: no-cache
-      # Traffic Rush's pages open inside the party page: framed by this site only
-      - path: /traffic/*
-        name: X-Frame-Options
-        value: SAMEORIGIN
-      - path: /traffic/*
-        name: Content-Security-Policy
-        value: frame-ancestors 'self'
