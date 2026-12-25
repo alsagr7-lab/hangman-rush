@@ -21,14 +21,15 @@ const HTML = () => `
 <div id="big" hidden></div>
 <div id="wbar" hidden><b id="wwho"></b><div class="row"><button id="wplay" class="sm" aria-label="${tx('pause')}">❚❚</button><input id="wslide" type="range" min="0" max="1000" value="0" aria-label="${tx('seek')}"><span id="wtime">0:00</span><button id="wspeed" class="sm">1×</button><button id="wclose" class="sm" aria-label="${tx('close')}">✕</button></div></div>
 <section id="join" class="panel"><div class="in">
-  <h1>${tx('title')}</h1>
+  <div class="top"><h1>${tx('title')}</h1><button id="langb" class="sm" lang="${lang === 'ar' ? 'en' : 'ar'}">${lang === 'ar' ? 'English' : 'العربية'}</button></div>
   <div id="modes"><button class="mode" id="mDaily"><b>${tx('dailyRun')}</b><span id="dInfo">${tx('dailyOff')}</span><small>${tx('dailyNote')}</small><em id="dBest"></em></button>
-  <button class="mode" id="mEndless"><b>${tx('endless')}</b><small>${tx('endlessNote')}</small><em id="eBest"></em></button></div>
-  <h2 class="fr">${tx('withFriends')}</h2>
+  <button class="mode" id="mEndless"><b>${tx('endless')}</b><small>${tx('endlessNote')}</small><em id="eBest"></em></button>
+  <button class="mode" id="mMulti" aria-expanded="false" aria-controls="friends"><b>${tx('multiplayer')}</b><small>${tx('multiNote')}</small></button></div>
+  <div id="friends" hidden><h2 class="fr">${tx('withFriends')}</h2>
   <form id="jf"><label for="name">${tx('yourName')}</label><input id="name" maxlength="12" autocomplete="nickname" enterkeyhint="done" spellcheck="false">
   <label for="code">${tx('roomNum')}</label><input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${tx('onTV')}">
   <p id="err" role="alert" hidden></p>
-  <button class="go" id="jgo">${tx('joinRoom')}</button></form><button class="alt" id="make">${tx('makeRoom')}</button><a class="alt" id="astv" href="/traffic/tv.html">${tx('asTV')}</a>
+  <button class="go" id="jgo">${tx('joinRoom')}</button></form><button class="alt" id="make">${tx('makeRoom')}</button><a class="alt" id="astv" href="/traffic/tv.html">${tx('asTV')}</a></div>
 </div></section>
 <section id="room" class="panel" hidden><div class="in">
   <div class="head"><div><span>${tx('room')}</span><b id="rcode"></b></div><button id="snd" class="sm"></button></div>
@@ -136,11 +137,11 @@ export function start(makeNet, cfg = {}) {
   let solo = null, soloMode = 'daily', today = null, tape = null, acc = 0, soloT = 0, boardTab = 'day', boardReq = 0;
   const API = apiBase(), ac = () => { try { return { uid: localStorage.getItem('hr-uid') || '', token: localStorage.getItem('hr-token') || '', signed: !!localStorage.getItem('hr-acct') }; } catch (e) { return { uid: '', token: '', signed: false }; } };
   const getJ = async u => { const r = await fetch(API + u); if (!r.ok) throw new Error(r.status); return r.json(); };
-  const bestKey = () => soloMode === 'daily' ? 'best.d.' + (today ? today.key : '') : 'best.e';
+  const bestKey = () => soloMode === 'daily' ? 'best.d2.' + (today ? today.key : '') : 'best.e';
   async function loadDay() { try { today = await getJ('/api/traffic/day'); } catch (e) { today = null; setTimeout(loadDay, 8000); } paintModes(); }
   function paintModes() {
     $('dInfo').textContent = today ? tx('todayIs', { p: tx('look_' + today.look), x: tx('twist_' + today.twist) }) : tx('dailyOff'); $('mDaily').disabled = !today;
-    const d = today && store.get('best.d.' + today.key, 0), e = store.get('best.e', 0); $('dBest').textContent = d ? tx('yourBest', { v: nf(d) }) : ''; $('eBest').textContent = e ? tx('yourBest', { v: nf(e) }) : '';
+    const d = today && store.get('best.d2.' + today.key, 0), e = store.get('best.e', 0); $('dBest').textContent = d ? tx('yourBest', { v: nf(d) }) : ''; $('eBest').textContent = e ? tx('yourBest', { v: nf(e) }) : '';
   }
   function openSolo(m, back) {
     if (m !== soloMode && !back) { ghosts = []; paintGhosts(); } soloMode = m; boardTab = m === 'daily' ? 'day' : 'week'; phase = 'menu'; me = null; solo = null; document.body.classList.add('solo');
@@ -240,6 +241,11 @@ export function start(makeNet, cfg = {}) {
   }
   $('sAll').onclick = () => watchRun(boardTab, allIds); $('sTop').onclick = raceTop;
   $('sGhostX').onclick = () => { ghosts = []; paintGhosts(); loadBoard(); };
+  // rooms with friends sit behind Multiplayer (open straight away when the link has a room code)
+  const friends = on => { show('friends', on); $('mMulti').setAttribute('aria-expanded', String(on)); $('mMulti').classList.toggle('on', on); };
+  $('mMulti').onclick = () => { const on = $('friends').hidden; friends(on); if (on) $('friends').scrollIntoView({ behavior: 'smooth', block: 'start' }); }; if (code) friends(true);
+  // the language: saved for every Rush Games page, then the page starts again in it
+  $('langb').onclick = () => { try { localStorage.setItem('hr-lang', lang === 'ar' ? 'en' : 'ar'); } catch (e) { } const u = new URL(location.href); u.searchParams.delete('lang'); location.replace(u.toString()); };
   $('mDaily').onclick = () => openSolo('daily'); $('mEndless').onclick = () => openSolo('endless'); $('sGo').onclick = soloGo;
   $('sBack').onclick = () => { solo = null; me = null; ghosts = []; paintGhosts(); phase = 'join'; document.body.classList.remove('solo'); show('solo', false); show('join', true); paintModes(); };
   loadDay();

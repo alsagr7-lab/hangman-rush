@@ -1,11 +1,11 @@
-// Driving alone: the Daily Run (two minutes on the day's road, the same for everyone) and Endless (until the third
+// Driving alone: the Daily Run (45 seconds on the day's road, the same for everyone) and Endless (until the third
 // crash, busier every lap). Steps are a fixed size and the inputs are written down, so the server can drive the same
 // run again from them and get the same score (see dmath.mjs).
 import { Drive, CARS } from './drive.mjs';
 import { Traffic, rng } from './traffic.mjs';
 
 export const CARS_OK = c => (CARS[c] ? c : 'dhib');
-export const HZ = 90, DT = 1 / HZ, DAILY_SECS = 120, LIVES = 3, MAX_SECS = 40 * 60, START = { s: 30, d: 0 };
+export const HZ = 90, DT = 1 / HZ, DAILY_SECS = 45, LIVES = 3, MAX_SECS = 40 * 60, START = { s: 30, d: 0 };
 // what kind of traffic a day can bring
 export const TWISTS = {
   normal: {},

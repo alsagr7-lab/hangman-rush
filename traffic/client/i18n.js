@@ -54,7 +54,7 @@ const AR = {
 // what each car is like, by id
 // the Daily Run and Endless
 Object.assign(EN, {
-  dailyRun: 'Daily Run', endless: 'Endless', dailyNote: "2 minutes on today's road. The same road for everyone.", endlessNote: '3 lives. The traffic gets busier the longer you last.',
+  multiplayer: 'Multiplayer', multiNote: 'Race friends in a room. Phones drive, a TV can show it.', dailyRun: 'Daily Run', endless: 'Endless', dailyNote: "45 seconds on today's road. The same road for everyone.", endlessNote: '3 lives. The traffic gets busier the longer you last.',
   todayIs: 'Today: {p} · {x}', dailyOff: "Getting today's road…", withFriends: 'Play with friends', yourBest: 'Your best: {v}', back: 'Back', board: 'Leaderboard',
   tab_day: 'Today', tab_yday: 'Yesterday', tab_week: 'This week', tab_all: 'All time', noRuns: 'No runs yet. Be the first.', youRank: 'You: #{r} · {v}', boardLoading: 'Loading…', boardOff: "The leaderboard isn't loading. Try again soon.",
   signIn: 'Sign in on Rush Games to get on the leaderboards.', signInBtn: 'Sign in', playAgain: 'Play again', newBest: 'New best!', rankIs: '#{r} on {b}', saving: 'Checking your run…',
@@ -67,7 +67,7 @@ Object.assign(EN, {
   twist_normal: 'normal traffic', twist_rush: 'rush hour', twist_light: 'empty highway', twist_trucks: 'truck day', twist_swerve: 'lane changers'
 });
 Object.assign(AR, {
-  dailyRun: 'تحدي اليوم', endless: 'بلا نهاية', dailyNote: 'دقيقتين على طريق اليوم. نفس الطريق للكل.', endlessNote: '3 أرواح. الزحمة تزيد كل ما طوّلت.',
+  multiplayer: 'لعب جماعي', multiNote: 'سابق أصحابك في غرفة. الجوالات تسوق، والتلفزيون يعرض السباق إذا تبي.', dailyRun: 'تحدي اليوم', endless: 'بلا نهاية', dailyNote: '45 ثانية على طريق اليوم. نفس الطريق للكل.', endlessNote: '3 أرواح. الزحمة تزيد كل ما طوّلت.',
   todayIs: 'اليوم: {p} · {x}', dailyOff: 'نجهّز طريق اليوم…', withFriends: 'العب مع أصحابك', yourBest: 'أفضل نتيجة لك: {v}', back: 'رجوع', board: 'لوحة الصدارة',
   tab_day: 'اليوم', tab_yday: 'أمس', tab_week: 'هالأسبوع', tab_all: 'كل الأوقات', noRuns: 'ما فيه أحد للحين. خلك أول واحد.', youRank: 'أنت: #{r} · {v}', boardLoading: 'نحمّل…', boardOff: 'لوحة الصدارة ما تحمّلت. جرّب بعد شوي.',
   signIn: 'سجّل دخولك في ألعاب رش عشان تدخل لوحة الصدارة.', signInBtn: 'سجّل دخول', playAgain: 'العب مرة ثانية', newBest: 'أفضل نتيجة جديدة!', rankIs: '#{r} في {b}', saving: 'نتحقق من جولتك…',
