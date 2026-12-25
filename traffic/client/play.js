@@ -42,7 +42,7 @@ const HTML = () => `
   <h1 id="sTitle"></h1><p id="sSub"></p>
   <div id="sDone" hidden><p id="sHead"></p><p id="sScore"></p><p id="sNote" aria-live="polite"></p></div>
   <h2>${tx('yourCar')}</h2><div id="scars" role="radiogroup" aria-label="${tx('yourCar')}"></div>
-  <h2>${tx('board')}</h2><div class="pick" id="sTabs"></div><ol id="sBoard"></ol><p id="sMe"></p>
+  <h2>${tx('board')}</h2><div class="pick" id="sTabs"></div><button class="alt" id="sAll" hidden>${tx('watchAll')}</button><ol id="sBoard"></ol><p id="sMe"></p>
   <p id="sGhost" hidden><span id="sGhostT"></span> <button id="sGhostX" class="sm">✕</button></p>
   <p id="sSign" hidden>${tx('signIn')} <a href="/">${tx('signInBtn')}</a></p>
 </div><div class="dock"><button class="go" id="sGo">${tx('start')}</button></div></section>
@@ -50,7 +50,7 @@ const HTML = () => `
 <div id="lost" hidden>${tx('lost')}</div>`;
 
 export function start(makeNet, cfg = {}) {
-  document.body.insertAdjacentHTML('afterbegin', HTML()); if (lang === 'ar') for (const id of ['join', 'room', 'solo']) document.getElementById(id).dir = 'rtl'; document.body.classList.add('play'); const $ = i => document.getElementById(i), show = (i, on) => { $(i).hidden = !on; };
+  document.body.insertAdjacentHTML('afterbegin', HTML()); if (lang === 'ar') for (const id of ['join', 'room', 'solo', 'wwho']) document.getElementById(id).dir = 'rtl'; document.body.classList.add('play'); const $ = i => document.getElementById(i), show = (i, on) => { $(i).hidden = !on; };
   const fine = matchMedia('(pointer:fine)').matches, sc = new Scene($('view'), { q: fine && innerWidth > 900 ? 1 : 0, far: fine ? 760 : 560 });
   let net = null, room = null, me = null, my = -1, mates = new Mates(), tr = null, trKey = '', phase = 'join', soundOn = store.get('sound', true), up = false, sentAt = 0, ended = 0, shake = 0, kept = 0, lastCount = '';
   let car = store.get('car', 'dhib'); if (!CARS[car]) car = 'dhib'; let key = store.get('key', ''); if (!key) { key = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); store.set('key', key); }
@@ -112,7 +112,7 @@ export function start(makeNet, cfg = {}) {
 
   // ---- hands: hold a side to move over, both sides to brake
   const hold = new Map(), keys = new Set(); const sideOf = x => x < innerWidth / 2 ? 'l' : 'r', pads = () => { const v = new Set(hold.values()); $('left').classList.toggle('on', v.has('l') || keys.has('l')); $('right').classList.toggle('on', v.has('r') || keys.has('r')); $('hud').classList.toggle('braking', !!hands().brake); };
-  const H = $('hud'); H.addEventListener('pointerdown', e => { e.preventDefault(); snd.wake(soundOn); if (phase === 'watch') { const L = others(T()).sort((x, y) => x.n - y.n); if (L.length) { const i = L.findIndex(p => p.n === follow), d = sideOf(e.clientX) === 'r' ? 1 : -1; follow = L[((i < 0 ? 0 : i + d) + L.length) % L.length].n; } return; } hold.set(e.pointerId, sideOf(e.clientX)); pads(); }); H.addEventListener('pointermove', e => { if (hold.has(e.pointerId)) { hold.set(e.pointerId, sideOf(e.clientX)); pads(); } }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) addEventListener(n, e => { hold.delete(e.pointerId); pads(); });
+  const H = $('hud'); H.addEventListener('pointerdown', e => { e.preventDefault(); snd.wake(soundOn); if (phase === 'replay') { if (view && view.list.length > 1) { const d = sideOf(e.clientX) === 'r' ? 1 : -1; view.f = (view.f + d + view.list.length) % view.list.length; me = view.list[view.f].M; paintWho(); } return; } if (phase === 'watch') { const L = others(T()).sort((x, y) => x.n - y.n); if (L.length) { const i = L.findIndex(p => p.n === follow), d = sideOf(e.clientX) === 'r' ? 1 : -1; follow = L[((i < 0 ? 0 : i + d) + L.length) % L.length].n; } return; } hold.set(e.pointerId, sideOf(e.clientX)); pads(); }); H.addEventListener('pointermove', e => { if (hold.has(e.pointerId)) { hold.set(e.pointerId, sideOf(e.clientX)); pads(); } }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) addEventListener(n, e => { hold.delete(e.pointerId); pads(); });
   const KEY = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowDown: 'b', s: 'b', S: 'b', ' ': 'b' }; addEventListener('keydown', e => { const k = KEY[e.key]; if (k && (phase === 'run' || phase === 'solo')) { e.preventDefault(); keys.add(k); pads(); } }); addEventListener('keyup', e => { const k = KEY[e.key]; if (k) { keys.delete(k); pads(); } }); addEventListener('blur', () => { keys.clear(); hold.clear(); pads(); }); for (const n of ['touchmove', 'gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(n, e => { if (phase === 'run') e.preventDefault(); }, { passive: false });
   function hands() { const v = new Set([...hold.values(), ...keys]); let s = (v.has('l') ? 1 : 0) - (v.has('r') ? 1 : 0), b = v.has('b') || v.has('l') && v.has('r'); for (const g of navigator.getGamepads ? navigator.getGamepads() : []) if (g) { const x = Math.abs(g.axes[0]) > .15 ? g.axes[0] : (g.buttons[15] && g.buttons[15].pressed ? 1 : 0) - (g.buttons[14] && g.buttons[14].pressed ? 1 : 0); if (x) s = -x; if (g.buttons[6] && g.buttons[6].value > .3 || g.buttons[1] && g.buttons[1].pressed) b = true; } return { steer: s, brake: b }; }
 
@@ -156,10 +156,11 @@ export function start(makeNet, cfg = {}) {
     if (n !== boardReq) return;
     const b0 = boardTab, rowOf = r => { const l = el('li', r.id === a.uid ? 'me' : ''), d = el('i'), top = el('button', 'rowb'); d.style.background = r.c; top.append(el('span', 'rk', String(r.rank)), d, el('b', '', r.n), el('span', 'sc', nf(r.s))); top.setAttribute('aria-expanded', 'false');
       const acts = el('div', 'acts'); acts.hidden = true; const w = el('button', 'sm', tx('watch')); w.onclick = () => watchRun(b0, r.id); acts.append(w);
-      if (b0 !== 'yday') { const g = el('button', 'sm', tx('raceGhost')); g.onclick = () => raceGhost(b0, r.id); acts.append(g); }
+      if (b0 === 'day') { const g = el('button', 'sm', tx('raceGhost')); g.onclick = () => raceGhost(b0, r.id); acts.append(g); }
       top.onclick = () => { const open = acts.hidden; for (const x of $('sBoard').querySelectorAll('.acts')) x.hidden = true; for (const x of $('sBoard').querySelectorAll('.rowb')) x.setAttribute('aria-expanded', 'false'); acts.hidden = !open; top.setAttribute('aria-expanded', String(open)); };
       l.append(top, acts); return l; };
     $('sBoard').replaceChildren(...(j.rows.length ? j.rows.slice(0, 10).map(rowOf) : [el('li', 'note', tx('noRuns'))]));
+    show('sAll', b0 === 'yday' && j.rows.length > 1); allIds = j.rows.slice(0, 10).map(r => r.id);
     $('sMe').textContent = j.me && j.me.rank > 10 ? tx('youRank', { r: j.me.rank, v: nf(j.me.s) }) : '';
   }
   function soloGo() {
@@ -195,22 +196,26 @@ export function start(makeNet, cfg = {}) {
     } catch (e) { if (solo === run) $('sNote').textContent = tx('notSaved'); }
   }
   // ---- replays: watch a player's best run (play, pause, a slider, 2×) or race it as a ghost
-  let view = null, ghost = null, dragging = false; const GQ = {};
+  let view = null, ghost = null, dragging = false, allIds = []; const GQ = {};
   const runOf = r => r.mode === 'daily' ? { mode: 'daily', day: dailyOf(r.dn), car: r.car } : { mode: 'endless', seed: r.seed, car: r.car };
   async function fetchReplay(b, id) { const r = await getJ('/api/traffic/replay?b=' + b + '&id=' + encodeURIComponent(id)); return { r, T: trackOf(runOf(r), r.ins) }; }
   const clockOf = x => { const q = Math.floor(x); return Math.floor(q / 60) + ':' + String(q % 60).padStart(2, '0'); };
-  async function watchRun(b, id) {
-    let got; try { got = await fetchReplay(b, id); } catch (e) { $('sNote').textContent = tx('noReplay'); show('sDone', true); return; }
-    const { r, T: tk } = got; view = { T: tk, mode: r.mode, car: r.car, name: r.n, c: r.c, t: 0, play: true, speed: 1, from: phase, ev: 0 };
-    sc.setLook(r.mode === 'daily' ? dailyOf(r.dn).look : null); tr = tk.tr; phase = 'replay'; solo = null; lastCount = ''; shake = 0;
-    me = { id: r.car, s: 0, d: 0, v: 0, vd: 0, steer: 0, spin: 0, ghost: 0, brake: 0, score: 0, pend: 0, mult: 1, hold: 0, convoy: 0, crashes: 0, ev: [] }; replayStep(0);
-    $('wwho').textContent = tx('replayOf', { n: r.n, v: nf(r.s) }); show('solo', false); show('hud', true); show('wbar', true); document.body.classList.add('replaying'); paintBar();
+  async function watchRun(b, ids) {
+    ids = [].concat(ids); const got = (await Promise.all(ids.map(id => fetchReplay(b, id).then(x => ({ ...x, id }), () => null)))).filter(Boolean);
+    if (!got.length) { $('sNote').textContent = tx('noReplay'); show('sDone', true); return; }
+    const r0 = got[0].r, list = got.map(({ r, T: tk, id }) => ({ T: tk, id, car: r.car, name: r.n, c: r.c, s: r.s, M: { id: r.car, hold: 0, convoy: 0, ev: [] } }));
+    view = { list, f: 0, T: { t: Math.max(...list.map(x => x.T.t)) }, mode: r0.mode, t: 0, play: true, speed: 1 };
+    sc.setLook(r0.mode === 'daily' ? dailyOf(r0.dn).look : null); tr = got[0].T.tr; phase = 'replay'; solo = null; lastCount = ''; shake = 0;
+    replayStep(0); paintWho(); show('solo', false); show('hud', true); show('wbar', true); document.body.classList.add('replaying'); paintBar();
   }
+  const paintWho = () => { const x = view.list[view.f]; $('wwho').textContent = view.list.length > 1 ? tx('watchingAll', { n: view.list.length, who: x.name, v: nf(x.s) }) : tx('replayOf', { n: x.name, v: nf(x.s) }); };
+  // the other runs being watched, drawn beside the one the camera follows
+  const replayCars = () => view.list.map((x, i) => i === view.f ? null : { n: 'rp:' + x.id + x.car, name: x.name, car: x.car, color: x.c, s: x.M.s, d: x.M.d, v: x.M.v, vd: x.M.vd, steer: x.M.steer, spin: x.M.spin, ghost: x.M.ghost, brake: x.M.brake, score: Math.round(x.M.score || 0) }).filter(Boolean);
   // move the replay on by dt (when playing) and put the car where the run had it
   function replayStep(dt) {
     const V = view, was = V.t; if (V.play && !dragging) { V.t = Math.min(V.T.t, V.t + dt * V.speed); if (V.t >= V.T.t) { V.play = false; paintBar(); } }
-    trackAt(V.T, V.t, me); me.ev.length = 0;
-    if (V.t > was && V.t - was < .5) for (const e of V.T.ev) if (e[0] > was && e[0] <= V.t) me.ev.push([e[1], e[2]]);
+    for (const x of V.list) trackAt(x.T, V.t, x.M); const F = V.list[V.f]; me = F.M; me.ev.length = 0;
+    if (V.t > was && V.t - was < .5) for (const e of F.T.ev) if (e[0] > was && e[0] <= V.t) me.ev.push([e[1], e[2]]);
     if (!dragging && (V.n = (V.n || 0) + 1) % 6 === 0) { $('wslide').value = Math.round(V.t / V.T.t * 1000); $('wtime').textContent = clockOf(V.t) + ' / ' + clockOf(V.T.t); }
     events(V.t); return V.t;
   }
@@ -228,6 +233,7 @@ export function start(makeNet, cfg = {}) {
     $('sGhostT').textContent = tx('racing', { n: r.n, v: nf(r.s) }); show('sGhost', true); soloGo();
   }
   function ghostCar(t) { const o = trackAt(ghost.T, Math.max(0, t), GQ); $('gline').textContent = tx('ghostIs', { n: ghost.name, v: nf(o.score) }); return { n: 'gh:' + ghost.id + ghost.car, name: ghost.name, car: ghost.car, color: ghost.c, s: o.s, d: o.d, v: o.v, vd: o.vd, steer: o.steer, spin: o.spin, ghost: 0, brake: o.brake, see: 1, score: Math.round(o.score) }; }
+  $('sAll').onclick = () => watchRun('yday', allIds);
   $('sGhostX').onclick = () => { ghost = null; show('sGhost', false); };
   $('mDaily').onclick = () => openSolo('daily'); $('mEndless').onclick = () => openSolo('endless'); $('sGo').onclick = soloGo;
   $('sBack').onclick = () => { solo = null; me = null; ghost = null; show('sGhost', false); phase = 'join'; document.body.classList.remove('solo'); show('solo', false); show('join', true); paintModes(); };
@@ -240,12 +246,12 @@ export function start(makeNet, cfg = {}) {
     requestAnimationFrame(frame); if (document.hidden) return; const dt = Math.min(.1, (now - (last || now)) / 1000); last = now; spinT += dt; sc.size(); const wide = sc.cam.aspect;
     if (dt && ++warm > 60) { slow += (dt - slow) * .03; if (slow > .027 && sc.ratio > .75) { sc.ratio = Math.max(.75, sc.ratio - .25); slow = .016; warm = 0; } }
     if (phase === 'solo' && solo || phase === 'replay' && view || phase === 'run' && me && room) {
-      const S1 = phase !== 'run', t = phase === 'replay' ? replayStep(dt) : S1 ? soloStep(dt) : T(), end = S1 ? 1e9 : room.opt.secs, L = phase === 'solo' && ghost ? [ghostCar(t)] : S1 ? [] : others(t);
+      const S1 = phase !== 'run', t = phase === 'replay' ? replayStep(dt) : S1 ? soloStep(dt) : T(), end = S1 ? 1e9 : room.opt.secs, L = phase === 'solo' && ghost ? [ghostCar(t)] : phase === 'replay' ? replayCars() : S1 ? [] : others(t);
       if (S1) { } else if (t < 0) { me.s = grid(my).s + FLOW * t; me.v = FLOW; me.steer = 0; } else if (t <= end) { // lost time (a call, a stutter) is skipped, not replayed
         const inp = hands(), front = Math.max(0, ...L.map(p => p.s - me.s)), near = L.filter(p => Math.abs(p.s - me.s) < 30).map(p => [p.s - me.s, p.d]), n = Math.max(1, Math.ceil(dt * 90)); for (let i = 1; i <= n; i++) me.step(dt / n, inp, t - dt + dt * i / n, tr, front, near); events(t);
       } else { if (!ended) { ended = 1; me.bank(); events(t); sentAt = 0; } me.v = Math.max(FLOW, me.v - 14 * dt); me.s += me.v * dt; me.d += (Math.max(-9, Math.min(9, me.d)) - me.d) * dt; me.ghost = 1; me.steer = me.vd = 0; }
       if (!S1 && now - sentAt > 80) { sentAt = now; const r = v => Math.round(v * 100) / 100; net.send({ t: 'st', a: [Math.round(Math.min(t, end) * 1000), r(me.s), r(me.d), r(me.v), r(me.vd), r(me.steer), Math.round(me.score), Math.round(me.pend), r(me.mult), (me.ghost > 0 && !ended ? 1 : 0) | (me.spin > 0 ? 2 : 0) | me.brake * 4] }); }
-      const mine = { n: phase === 'replay' ? 'rp' : S1 ? 0 : my, name: S1 ? '' : who(my) ? who(my).name : '', car: me.id, color: COLORS[S1 ? 0 : my], s: me.s, d: me.d, v: me.v, vd: me.vd, steer: me.steer, spin: me.spin, ghost: ended ? 0 : me.ghost, brake: me.brake, score: Math.round(me.score), me: 1 };
+      const mine = { n: phase === 'replay' ? 'rp:' + view.list[view.f].id + me.id : S1 ? 0 : my, name: S1 ? '' : who(my) ? who(my).name : '', car: me.id, color: phase === 'replay' ? view.list[view.f].c : COLORS[S1 ? 0 : my], s: me.s, d: me.d, v: me.v, vd: me.vd, steer: me.steer, spin: me.spin, ghost: ended ? 0 : me.ghost, brake: me.brake, score: Math.round(me.score), me: 1 };
       sc.at = me.s; sc.traffic(tr, Math.max(t, S1 ? 0 : t), me.s); sc.players([mine, ...L], dt, spinT, { me, noTags: S1 && !L.length }); hud(t, [mine, ...L], dt); snd.engine(me.v, phase === 'replay' && !view.play ? 0 : 1, me.brake ? .2 : 1);
       cam.d += (me.d * .86 - cam.d) * Math.min(1, dt * 7); cam.v += (me.v - cam.v) * Math.min(1, dt * 3); shake = Math.max(0, shake - dt * 2.4); const tall = wide < 1, back = (tall ? 9.5 : 7.2) + (cam.v - 40) * .035, k = shake * shake * .5;
       roadAt(me.s - back, cam.d, O); a.set(O.x + (Math.random() - .5) * k, O.y + (tall ? 4.1 : 3) + (Math.random() - .5) * k, O.z); roadAt(me.s + (tall ? 17 : 20), cam.d * .9 + me.d * .1, O); b.set(O.x, O.y + (tall ? .2 : .9), O.z); sc.look(a, b, (tall ? 72 : 60) + Math.max(0, cam.v - 40) * .35, me.steer * .018); sc.draw(me.s);
