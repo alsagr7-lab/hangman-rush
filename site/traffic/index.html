@@ -12,7 +12,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#d3a873;color:var(--in
 .play button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:start}.play :is(button,a,input):focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 h1,h2,p,ol,ul{margin:0;padding:0;list-style:none}
-.panel{position:fixed;inset:auto 0 0 0;background:var(--paper);max-height:68%;display:flex;border-radius:22px 22px 0 0}.dock{padding:10px calc(20px + var(--r)) calc(14px + var(--b)) calc(20px + var(--l));border-top:1px solid var(--line)}.dock .go{margin:0!important}#wait{margin:0!important;text-align:center}#room{flex-direction:column}#room .in{padding-bottom:16px;flex:1}.panel .in{overflow:auto;-webkit-overflow-scrolling:touch;width:100%;padding:20px calc(20px + var(--r)) calc(20px + var(--b)) calc(20px + var(--l))}
+.panel{position:fixed;inset:auto 0 0 0;background:var(--paper);max-height:68%;display:flex;border-radius:22px 22px 0 0}.dock{padding:10px calc(20px + var(--r)) calc(14px + var(--b)) calc(20px + var(--l));border-top:1px solid var(--line)}.dock .go{margin:0!important}#wait{margin:0!important;text-align:center}#room,#solo{flex-direction:column}#room .in,#solo .in{padding-bottom:16px;flex:1}.panel .in{overflow:auto;-webkit-overflow-scrolling:touch;width:100%;padding:20px calc(20px + var(--r)) calc(20px + var(--b)) calc(20px + var(--l))}
 #join{max-height:88%}h1{font-weight:900;font-size:clamp(38px,11vw,56px);line-height:1;letter-spacing:-.035em}.ar{color:var(--sign);font-weight:900;font-size:21px;text-align:left}
 label{display:block;font-weight:700;margin:14px 0 5px}input{width:100%;font:700 20px Kufam,sans-serif;height:52px;padding:0 14px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}#code{letter-spacing:.12em}#code::placeholder{letter-spacing:0;font-weight:500;color:#7c705e}
 #err{color:var(--bad);font-weight:700;margin-top:10px}
@@ -43,4 +43,19 @@ h2{font-size:18px;font-weight:900;margin:18px 0 8px}#res h2{font-size:28px;line-
 #watch{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(170px + var(--b));background:#15130fd9;color:#fff;border-radius:14px;padding:8px 16px;text-align:center;pointer-events:none;max-width:min(92vw,520px);display:grid;gap:2px;z-index:5}
 #watch b{font-size:17px;font-weight:900}#watch span{font-size:13px;opacity:.9}
 .watching #combo{opacity:.85}
+/* the Daily Run and Endless */
+#modes{display:grid;gap:8px;margin-top:14px}
+.play .mode{display:grid;gap:3px;background:var(--sign);color:#fff;border-radius:14px;padding:14px 16px;box-shadow:inset 0 0 0 3px var(--sign2)}
+.play .mode+.mode{background:var(--ink);box-shadow:none}.mode b{font-size:23px;font-weight:900;line-height:1.1}.mode span{font-weight:700}.mode small{font-size:14px;opacity:.85}.mode em{font-style:normal;font-weight:700;color:var(--yel)}.mode em:empty{display:none}
+.play .mode:disabled{opacity:.6}
+h2.fr{margin-top:22px}
+#solo h1{font-size:clamp(32px,9vw,46px);margin-top:6px}#sSub{color:var(--soft);margin-top:4px}
+#sDone{margin-top:12px;background:#efe6d4;border-radius:14px;padding:12px 16px}#sHead{font-weight:700}#sScore{font-size:44px;font-weight:900;line-height:1.1;letter-spacing:-.02em}#sNote{font-weight:700;color:var(--sign)}#sNote:empty{display:none}
+#scars{display:grid;grid-auto-flow:column;grid-auto-columns:158px;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -20px;padding:3px 20px 8px}
+#sTabs{grid-template-columns:1fr 1fr}
+#sBoard li{display:grid;grid-template-columns:28px 16px 1fr auto;gap:10px;align-items:center;min-height:38px;border-bottom:1px solid var(--line)}#sBoard li.note{display:block;color:var(--soft);border:0;padding-top:6px}
+#sBoard i{width:16px;height:16px;border-radius:50%}#sBoard .rk{font-weight:700;color:var(--soft)}#sBoard b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sBoard .sc{font-weight:900}#sBoard li.me{background:#fff3c4}
+#sMe{font-weight:700;margin-top:8px}#sMe:empty{display:none}#sSign{margin-top:12px;font-weight:700}#sSign a{color:var(--sign)}
+body.solo #board{display:none}
+#solo{max-height:80%}
 </style></head><body><script src="/shared/config.js"></script><script src="/traffic/play.js"></script></body></html>

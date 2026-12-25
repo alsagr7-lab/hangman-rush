@@ -26,7 +26,7 @@ export class Drive {
     const rate = Math.abs(want) > Math.abs(this.steer) && want * this.steer >= 0 ? 6 : 11; this.steer += clamp(want - this.steer, -rate * dt, rate * dt);
     const grip = this.spin > 0 ? .25 : 1, turn = this.steer * c.turn * (.4 + .6 * Math.min(1, this.v / 45)) * grip - P.c * this.v * this.v * .05;
     this.vd += (turn - this.vd) * Math.min(1, 9 * dt); this.d += this.vd * dt;
-    if (inp.brake) this.v = Math.max(20, this.v - 30 * dt); else this.v += c.acc * (1 + .4 * help) * (1 - (this.v / top) ** 2) * dt * (this.spin > 0 ? .3 : 1);
+    if (inp.brake) this.v = Math.max(20, this.v - 30 * dt); else this.v += c.acc * (1 + .4 * help) * (1 - (this.v / top) * (this.v / top)) * dt * (this.spin > 0 ? .3 : 1);
     this.s += this.v * dt; this.ghost = Math.max(0, this.ghost - dt); this.spin = Math.max(0, this.spin - dt); this.cool = Math.max(0, this.cool - dt);
     if (Math.abs(this.d) > EDGE) { const q = Math.sign(this.d); this.d = q * EDGE; if (this.vd * q > 3 && this.cool <= 0) this.scrape('wall'); this.vd = -q * Math.min(2, Math.abs(this.vd) * .3); }
     let inside = false; const now = this.seen;
@@ -59,5 +59,5 @@ export class Drive {
     } else if (gap < 4.5) { this.pend += 20; this.hold = Math.max(this.hold, 1.6); }
   }
   scrape(what) { this.cool = .6; this.hits++; if (this.c.tough) this.v *= .97; else { this.v *= .9; this.pend *= .6; this.mult = Math.max(1, 1 + (this.mult - 1) * .5); } this.ev.push(['scrape', what]); }
-  crash() { const lost = Math.round(this.pend * this.mult); this.hits++; this.v = FLOW + 9; this.vd *= .3; this.pend = 0; this.mult = 1; this.hold = 0; this.ghost = GHOST; this.spin = .8; this.ev.push(['crash', lost]); }
+  crash() { const lost = Math.round(this.pend * this.mult); this.hits++; this.crashes = (this.crashes || 0) + 1; this.v = FLOW + 9; this.vd *= .3; this.pend = 0; this.mult = 1; this.hold = 0; this.ghost = GHOST; this.spin = .8; this.ev.push(['crash', lost]); }
 }

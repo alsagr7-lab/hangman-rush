@@ -243,7 +243,7 @@ function pgStore(url) {
       return (await pool.query("SELECT k, v FROM harf_meta WHERE k LIKE $1 AND k >= $2", [prefix + "%", from])).rows;
     },
     async acctGet(k) { return (await pool.query("SELECT k, uid, tok FROM auth_accounts WHERE k=$1", [k])).rows[0] || null; },
-    async acctByUid(uid) { return (await pool.query("SELECT k, uid FROM auth_accounts WHERE uid=$1", [uid])).rows[0] || null; },
+    async acctByUid(uid) { return (await pool.query("SELECT k, uid, tok FROM auth_accounts WHERE uid=$1", [uid])).rows[0] || null; },
     async acctPut(k, uid, tok) { await pool.query("INSERT INTO auth_accounts (k, uid, tok) VALUES ($1,$2,$3)", [k, uid, tok]); },
     async metaPruneBefore(prefix, before) { await pool.query("DELETE FROM harf_meta WHERE k LIKE $1 AND k < $2", [prefix + "%", before]); },
 

@@ -144,4 +144,10 @@ async function handle(req, res, url, { send, readJson, ip }) {
   return true;
 }
 
-module.exports = { handle, isSignedIn, verifyGoogle };
+// whether uid is linked to a Google account and token is that player's token (the account keeps it, sealed)
+async function tokenOk(uid, token) {
+  if (!KEY || !ident.isUid(uid) || !token) return false;
+  try { const a = await store.acctByUid(uid); return !!a && !!a.tok && open(a.tok) === String(token); } catch { return false; }
+}
+
+module.exports = { handle, isSignedIn, verifyGoogle, tokenOk };

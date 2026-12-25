@@ -19,6 +19,7 @@ const mod = require("./mod");
 const auth = require("./auth");
 const limits = require("./limits");
 const boards = require("./boards");
+const trafficSolo = require("./traffic-solo");
 const move = require("./move");
 const reports = require("./reports");
 const discord = require("./discord");
@@ -95,6 +96,7 @@ const server = http.createServer(async (req, res) => {
     if (await clips.handle(req, res, url, ctx, limits)) return;
     if (await discord.handle(req, res, url, ctx, limits)) return;
     if (await boards.handle(req, res, url, ctx, limits)) return;
+    if (await trafficSolo.handle(req, res, url, ctx, limits)) return;
     if (await trivia.handle(req, res, url, ctx)) return;
     if (await hangman.handle(req, res, url, ctx)) return;
     if (await harf.handle(req, res, url, ctx)) return;

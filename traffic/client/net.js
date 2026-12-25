@@ -1,6 +1,7 @@
 // The line to the server, a clock everyone agrees on, and smooth positions for the other cars.
 // The game server's address comes from /shared/config.js (RUSH_CONFIG.api, e.g. https://api.rushgames.cc); empty means
 // the server that served the page.
+export const apiBase = () => (window.RUSH_CONFIG && window.RUSH_CONFIG.api) || location.origin;
 export const wsUrl = () => { const api = (window.RUSH_CONFIG && window.RUSH_CONFIG.api) || location.origin; return api.replace(/^http/, 'ws') + '/traffic/ws'; };
 export class Net {
   constructor(hello, on) { this.hello = hello; this.on = on; this.off = 0; this.rtt = 1e9; this.tries = 0; this.dead = false; this.open(); this.timer = setInterval(() => this.ping(), 2000); }

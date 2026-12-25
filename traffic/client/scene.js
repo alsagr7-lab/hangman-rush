@@ -52,18 +52,18 @@ export class Scene {
   constructor(canvas, { q = 0, far = 620 } = {}) {
     this.q = q; this.far = far; const R = this.R = new THREE.WebGLRenderer({ canvas, antialias: q > 0 || devicePixelRatio < 2, powerPreference: 'high-performance' }); this.ratio = Math.min(devicePixelRatio, q ? 1.75 : 1.5); R.setPixelRatio(this.ratio);
     const S = this.S = new THREE.Scene(), haze = new THREE.Color('#f0d8b6'); S.fog = new THREE.Fog(haze, far * .3, far); S.background = haze; this.cam = new THREE.PerspectiveCamera(62, 1, .3, 3200);
-    S.add(new THREE.HemisphereLight('#f6ecdc', '#d0935f', 1.7)); const sun = this.sun = new THREE.DirectionalLight('#ffe2b4', 2.5); sun.position.set(-140, 110, 70); S.add(sun, sun.target); this.sunDir = new THREE.Vector3(-140, 110, 70).normalize();
+    S.add(this.hemi = new THREE.HemisphereLight('#f6ecdc', '#d0935f', 1.7)); const sun = this.sun = new THREE.DirectionalLight('#ffe2b4', 2.5); sun.position.set(-140, 110, 70); S.add(sun, sun.target); this.sunDir = new THREE.Vector3(-140, 110, 70).normalize();
     if (q) { R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const c = sun.shadow.camera; c.left = c.bottom = -75; c.right = c.top = 75; c.near = 10; c.far = 420; sun.shadow.bias = -.0006; sun.shadow.normalBias = .4; }
     this.mat = new THREE.MeshLambertMaterial({ vertexColors: true }); this.glow = new THREE.MeshBasicMaterial({ vertexColors: true });
-    const sky = new THREE.Mesh(new THREE.SphereGeometry(2600, 24, 12), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, vertexShader: 'varying float h;void main(){h=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float h;void main(){float k=clamp(h*2.6,0.,1.);vec3 a=vec3(.941,.847,.714),b=vec3(.72,.80,.80),c=vec3(.25,.50,.70);gl_FragColor=vec4(k<.35?mix(a,b,k/.35):mix(b,c,(k-.35)/.65),1.);}' })); this.sky = sky; S.add(sky);
-    const base = new THREE.Mesh(new THREE.CircleGeometry(3000, 40).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#d3a873' })); base.position.y = -3.5; S.add(base);
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(2600, 24, 12), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, vertexShader: 'varying float h;void main(){h=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', uniforms: { A: { value: new THREE.Vector3(.941, .847, .714) }, B: { value: new THREE.Vector3(.72, .80, .80) }, C: { value: new THREE.Vector3(.25, .50, .70) } }, fragmentShader: 'varying float h;uniform vec3 A,B,C;void main(){float k=clamp(h*2.6,0.,1.);vec3 a=A,b=B,c=C;gl_FragColor=vec4(k<.35?mix(a,b,k/.35):mix(b,c,(k-.35)/.65),1.);}' })); this.sky = sky; S.add(sky);
+    const base = new THREE.Mesh(new THREE.CircleGeometry(3000, 40).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#d3a873' })); base.position.y = -3.5; this.base = base; this.lands = LANDS; this.land = new THREE.Group(); S.add(this.land); S.add(base);
     this.cars = new Map(); this.world(); this.fleet(); this.o = new THREE.Object3D(); this.v = new THREE.Vector3();
   }
   world() {
-    const N = Math.round(LOOP / CHUNK), st = LOOP / N / Math.round(LOOP / N / SEG), sands = LANDS.map(l => THEMES[l.t].sand.map(c => new THREE.Color(c))), sand = (s, i) => { const [a, f] = landAt(s), k = Math.max(0, (f - .8) / .2); return '#' + sands[a][i % 2].clone().lerp(sands[(a + 1) % 4][i % 2], k).getHexString(); };
+    const N = Math.round(LOOP / CHUNK), st = LOOP / N / Math.round(LOOP / N / SEG), sands = this.lands.map(l => THEMES[l.t].sand.map(c => new THREE.Color(c))), sand = (s, i) => { const [a, f] = landAt(s), k = Math.max(0, (f - .8) / .2); return '#' + sands[a][i % 2].clone().lerp(sands[(a + 1) % 4][i % 2], k).getHexString(); };
     for (let c = 0; c < N; c++) {
       const T = new Tris(), E = new Tris(), H = new Tris(), s0 = c * LOOP / N, s1 = s0 + LOOP / N, pt = (s, d, y = 0) => { roadAt(s, d, A); return [A.x, A.y + y, A.z]; }, strip = (T, a, b, d0, d1, y0, y1, col, j = .02) => T.quad(pt(a, d1, y1), pt(a, d0, y0), pt(b, d0, y0), pt(b, d1, y1), col, j);
-      const [L] = landAt(s0 + 1), th = LANDS[L]; hint = Math.floor(s0 / 2); setTheme(THEMES[th.t], ground, 100 + c * 37);
+      const [L] = landAt(s0 + 1), th = this.lands[L]; hint = Math.floor(s0 / 2); setTheme(THEMES[th.t], ground, 100 + c * 37);
       const gp = (s, side, e) => { const d = side > 0 ? FAR_R + e : -HALF - 1 - e, p = pt(s, d); return [p[0], groundY(p[0], p[2], p[1], e), p[2]]; };
       for (let s = s0, i = 0; s < s1 - .1; s += st, i++) {
         const b = s + st, tar = ['#54555a', '#505156', '#585a5f'][Math.floor(hash(c, i) * 3)];
@@ -80,7 +80,7 @@ export class Scene {
       place(th.near, 5, 45); place(th.far, 55, this.q ? 230 : 130);
       for (let s = s0 + 20; s < s1; s += 80) { roadAt(s, HALF + .35, A); T.box(A.x, A.y, A.z, .3, 11, .3, '#8b8f94', A.h, .6, 0); const c0 = Math.cos(A.h), q0 = Math.sin(A.h); for (const e of [-1, 1]) { T.box(A.x + e * 1.9 * c0, A.y + 10.8, A.z - e * 1.9 * q0, 3.8, .16, .2, '#8b8f94', A.h, 1, 0); E.box(A.x + e * 3.5 * c0, A.y + 10.62, A.z - e * 3.5 * q0, 1, .12, .4, '#fff0c4', A.h, 1, 0); } }
       if (c % 4 === 2) this.gantry(T, s0 + 90, Math.floor(c / 4));
-      const a = T.mesh(this.mat, false), b = H.p.length ? H.mesh(this.mat, false) : null; a.receiveShadow = this.q > 0; this.S.add(a); if (b) { b.castShadow = b.receiveShadow = this.q > 0; this.S.add(b); } if (E.p.length) this.S.add(E.mesh(this.glow, false));
+      const a = T.mesh(this.mat, false), b = H.p.length ? H.mesh(this.mat, false) : null; a.receiveShadow = this.q > 0; this.land.add(a); if (b) { b.castShadow = b.receiveShadow = this.q > 0; this.land.add(b); } if (E.p.length) this.land.add(E.mesh(this.glow, false));
       for (const m of [a, b]) if (m) m.geometry.deleteAttribute('aK');
     }
   }
@@ -88,8 +88,22 @@ export class Scene {
     roadAt(s, 0, A); const h = A.h, y = A.y, W = HALF * 2 + 1.6, at = d => { roadAt(s, d, B); return B; }; for (const d of [-HALF - .8, HALF + .35]) { const p = at(d); T.box(p.x, p.y, p.z, .5, 8.4, .5, '#8b8f94', h, 1, 0); } const p = at(-.2); T.box(p.x, y + 7.9, p.z, W, .4, .4, '#8b8f94', h, 1, 0);
     const N = [['Riyadh', 'الرياض', 25], ['Diriyah', 'الدرعية', 14], ['Shaqra', 'شقراء', 190], ['Buraydah', 'بريدة', 330], ['Hail', 'حائل', 610], ['Al Kharj', 'الخرج', 80], ['Zulfi', 'الزلفي', 260], ['Unaizah', 'عنيزة', 340]], n = N[i % N.length], c = document.createElement('canvas'); c.width = 768; c.height = 224; const g = c.getContext('2d');
     g.fillStyle = '#f7f7f2'; g.fillRect(0, 0, 768, 224); g.fillStyle = '#0a6b47'; g.fillRect(9, 9, 750, 206); g.fillStyle = '#f7f7f2'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.font = '700 72px Kufam, sans-serif'; g.fillText(n[0], 40, 118); g.textAlign = 'right'; g.direction = 'rtl'; g.fillText(n[1], 728, 118); g.textAlign = 'center'; g.direction = 'ltr'; g.font = '900 66px Kufam, sans-serif'; g.fillText(n[2], 430, 118);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(11, 3.2), new THREE.MeshBasicMaterial({ map: t })), q = at(-1); m.position.set(q.x, y + 7.7, q.z); m.rotation.y = h + Math.PI; m.translateZ(.3); this.S.add(m);
-    const back = new THREE.Mesh(new THREE.PlaneGeometry(11, 3.2), new THREE.MeshLambertMaterial({ color: '#9a9da1' })); back.position.copy(m.position); back.rotation.y = h; back.translateZ(.1); this.S.add(back);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(11, 3.2), new THREE.MeshBasicMaterial({ map: t })), q = at(-1); m.position.set(q.x, y + 7.7, q.z); m.rotation.y = h + Math.PI; m.translateZ(.3); this.land.add(m);
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(11, 3.2), new THREE.MeshLambertMaterial({ color: '#9a9da1' })); back.position.copy(m.position); back.rotation.y = h; back.translateZ(.1); this.land.add(back);
+  }
+  // one place all the way round (a theme from themes.js; the Daily Run's), or null for the usual four kinds of country
+  setLook(key) {
+    const th = key && THEMES[key]; if ((th ? key : null) === (this.lookKey || null)) return; this.lookKey = th ? key : null;
+    for (const m of this.land.children) { m.geometry.dispose(); if (m.material.map) { m.material.map.dispose(); m.material.dispose(); } }
+    this.S.remove(this.land); this.land = new THREE.Group(); this.S.add(this.land);
+    const L = th ? th.front.map(([n, d, st]) => [n, st || '', d]) : null;
+    this.lands = th ? [0, 1, 2, 3].map(() => ({ t: key, near: L, far: L.map(([n, st, d]) => [n, st, d * 1.4]) })) : LANDS;
+    const T = th || THEMES.capital, haze = new THREE.Color(th ? T.haze : '#f0d8b6'), v = x => x.split(',').map(Number), U = this.sky.material.uniforms;
+    if (th) { U.A.value.set(...v(T.sky[0])); U.B.value.set(...v(T.sky[1])); U.C.value.set(...v(T.sky[2])); } else { U.A.value.set(.941, .847, .714); U.B.value.set(.72, .80, .80); U.C.value.set(.25, .50, .70); }
+    const f = th ? T.fog : [this.far * .3, this.far]; this.S.fog.color.copy(haze); this.S.fog.near = Math.min(this.far * .3, f[0]); this.S.fog.far = Math.min(this.far, f[1]); this.S.background = haze;
+    if (th) { this.hemi.color.set(T.hemi[0]); this.hemi.groundColor.set(T.hemi[1]); this.hemi.intensity = T.hemi[2]; this.sun.color.set(T.sun[0]); this.sun.intensity = T.sun[1]; this.base.material.color.set(T.sand[0]); }
+    else { this.hemi.color.set('#f6ecdc'); this.hemi.groundColor.set('#d0935f'); this.hemi.intensity = 1.7; this.sun.color.set('#ffe2b4'); this.sun.intensity = 2.5; this.base.material.color.set('#d3a873'); }
+    this.world();
   }
   fleet() {
     this.inst = KINDS.map((k, i) => { const g = vehicle(i).mesh(this.mat).geometry; g.deleteAttribute('aK'); const m = new THREE.InstancedMesh(g, this.mat, 90); m.frustumCulled = false; m.castShadow = this.q > 0; m.setColorAt(0, TINT[0]); m.count = 0; this.S.add(m); return m; });

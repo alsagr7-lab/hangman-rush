@@ -1,6 +1,7 @@
 // The phone: join, pick a car, drive.
 import { Scene, THREE } from './scene.js';
-import { Mates, store, el } from './net.js';
+import { Mates, store, el, apiBase } from './net.js';
+import { Solo, Tape, code as inCode, uncode, dailyOf, DT, LIVES } from '../shared/solo.mjs';
 import { t as tx, lang, carName, carNote, len as length, nf } from './i18n.js';
 import { Drive, CARS, CAR_IDS } from '../shared/drive.mjs';
 import { Traffic, FLOW, LEVELS } from '../shared/traffic.mjs';
@@ -20,6 +21,9 @@ const HTML = () => `
 <div id="big" hidden></div>
 <section id="join" class="panel"><div class="in">
   <h1>${tx('title')}</h1>
+  <div id="modes"><button class="mode" id="mDaily"><b>${tx('dailyRun')}</b><span id="dInfo">${tx('dailyOff')}</span><small>${tx('dailyNote')}</small><em id="dBest"></em></button>
+  <button class="mode" id="mEndless"><b>${tx('endless')}</b><small>${tx('endlessNote')}</small><em id="eBest"></em></button></div>
+  <h2 class="fr">${tx('withFriends')}</h2>
   <form id="jf"><label for="name">${tx('yourName')}</label><input id="name" maxlength="12" autocomplete="nickname" enterkeyhint="done" spellcheck="false">
   <label for="code">${tx('roomNum')}</label><input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${tx('onTV')}">
   <p id="err" role="alert" hidden></p>
@@ -32,11 +36,19 @@ const HTML = () => `
   <h2 id="ph"></h2><ul id="people"></ul>
   <div id="sets"><h2>${tx('roundH')}</h2><div class="pick" id="psecs"></div><div class="pick" id="plevel"></div><div class="step"><span id="btext"></span><button class="sm" id="bless" aria-label="${tx('fewerBots')}">−</button><button class="sm" id="bmore" aria-label="${tx('moreBots')}">+</button></div></div>
   <p id="tip"></p></div><div class="dock"><button class="go" id="start">${tx('start')}</button><p id="wait" hidden></p></div></section>
+<section id="solo" class="panel" hidden><div class="in">
+  <div class="head"><button id="sBack" class="sm">${tx('back')}</button><button id="snd2" class="sm"></button></div>
+  <h1 id="sTitle"></h1><p id="sSub"></p>
+  <div id="sDone" hidden><p id="sHead"></p><p id="sScore"></p><p id="sNote" aria-live="polite"></p></div>
+  <h2>${tx('yourCar')}</h2><div id="scars" role="radiogroup" aria-label="${tx('yourCar')}"></div>
+  <h2>${tx('board')}</h2><div class="pick" id="sTabs"></div><ol id="sBoard"></ol><p id="sMe"></p>
+  <p id="sSign" hidden>${tx('signIn')} <a href="/">${tx('signInBtn')}</a></p>
+</div><div class="dock"><button class="go" id="sGo">${tx('start')}</button></div></section>
 <div id="watch" hidden><b id="wtitle"></b><span id="wsub"></span></div>
 <div id="lost" hidden>${tx('lost')}</div>`;
 
 export function start(makeNet, cfg = {}) {
-  document.body.insertAdjacentHTML('afterbegin', HTML()); if (lang === 'ar') for (const id of ['join', 'room']) document.getElementById(id).dir = 'rtl'; document.body.classList.add('play'); const $ = i => document.getElementById(i), show = (i, on) => { $(i).hidden = !on; };
+  document.body.insertAdjacentHTML('afterbegin', HTML()); if (lang === 'ar') for (const id of ['join', 'room', 'solo']) document.getElementById(id).dir = 'rtl'; document.body.classList.add('play'); const $ = i => document.getElementById(i), show = (i, on) => { $(i).hidden = !on; };
   const fine = matchMedia('(pointer:fine)').matches, sc = new Scene($('view'), { q: fine && innerWidth > 900 ? 1 : 0, far: fine ? 760 : 560 });
   let net = null, room = null, me = null, my = -1, mates = new Mates(), tr = null, trKey = '', phase = 'join', soundOn = store.get('sound', true), up = false, sentAt = 0, ended = 0, shake = 0, kept = 0, lastCount = '';
   let car = store.get('car', 'dhib'); if (!CARS[car]) car = 'dhib'; let key = store.get('key', ''); if (!key) { key = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); store.set('key', key); }
@@ -46,7 +58,7 @@ export function start(makeNet, cfg = {}) {
   const fail = w => { $('err').textContent = { none: tx('noRoom'), full: tx('full'), busy: tx('busy'), elsewhere: tx('elsewhere'), name: tx('typeName'), code: tx('typeCode') }[w] || tx('cantJoin'); show('err', true); };
   function enter(c) {
     const name = $('name').value.trim(); if (!name) { fail('name'); $('name').focus(); return; } if (c !== '' && c.length !== 4) { fail('code'); $('code').focus(); return; } show('err', false); store.set('name', name); snd.wake(soundOn); code = c; let again = 0;
-    if (document.activeElement) document.activeElement.blur(); if (net) net.close(); $('jgo').disabled = $('make').disabled = true; net = makeNet(() => ({ t: 'hi', role: 'play', room: code, name, car, key, again }), m => { if (m.t === 'you') again = 1; hear(m); });
+    sc.setLook(null); if (document.activeElement) document.activeElement.blur(); if (net) net.close(); $('jgo').disabled = $('make').disabled = true; net = makeNet(() => ({ t: 'hi', role: 'play', room: code, name, car, key, again }), m => { if (m.t === 'you') again = 1; hear(m); });
   }
   $('jf').onsubmit = e => { e.preventDefault(); enter($('code').value.replace(/\D/g, '')); }; $('make').onclick = () => enter('');
   function leave(w) { if (net) net.close(); net = null; phase = 'join'; room = me = null; show('room', false); show('hud', false); show('lost', false); show('join', true); $('jgo').disabled = $('make').disabled = false; if (w) fail(w); }
@@ -78,13 +90,13 @@ export function start(makeNet, cfg = {}) {
 
   // ---- the room screen
   const tint = c => c === '#f4b400' ? '#15130f' : '#fff';
-  $('cars').append(...CAR_IDS.map(id => { const c = CARS[id], b = el('button', 'car'); b.dataset.id = id; b.setAttribute('role', 'radio'); const bar = (n, v) => { const r = el('span', 'bar'), i = el('i'), u = el('u'); u.style.width = v + '%'; i.append(u); r.append(el('em', '', n), i); return r; }; b.append(el('b', '', carName(c)), bar(tx('speed'), (c.top - 52) / 17 * 100), bar(tx('turning'), (c.turn - 5.4) / 5.4 * 100), el('small', '', carNote(id) || c.note)); b.onclick = () => { car = id; store.set('car', id); snd.tone([600], .03, .12); net.send({ t: 'me', car }); mark(); }; return b; }));
-  const mark = () => { for (const b of $('cars').children) { const on = b.dataset.id === car; b.setAttribute('aria-checked', on); b.classList.toggle('on', on); } }; mark();
+  const carList = box => box.append(...CAR_IDS.map(id => { const c = CARS[id], b = el('button', 'car'); b.dataset.id = id; b.setAttribute('role', 'radio'); const bar = (n, v) => { const r = el('span', 'bar'), i = el('i'), u = el('u'); u.style.width = v + '%'; i.append(u); r.append(el('em', '', n), i); return r; }; b.append(el('b', '', carName(c)), bar(tx('speed'), (c.top - 52) / 17 * 100), bar(tx('turning'), (c.turn - 5.4) / 5.4 * 100), el('small', '', carNote(id) || c.note)); b.onclick = () => { car = id; store.set('car', id); snd.tone([600], .03, .12); if (net) net.send({ t: 'me', car }); mark(); }; return b; })); carList($('cars')); carList($('scars'));
+  const mark = () => { for (const b of [...$('cars').children, ...$('scars').children]) { const on = b.dataset.id === car; b.setAttribute('aria-checked', on); b.classList.toggle('on', on); } }; mark();
   const picks = (id, list, name) => $(id).append(...list.map(([v, n]) => { const b = el('button', '', n); b.dataset.v = v; b.onclick = () => net.send({ t: 'set', [name]: v }); return b; }));
   picks('psecs', SECS.map(s => [s, length(s)]), 'secs'); picks('plevel', LEVELS.map((l, i) => [i, tx('trafficX', { l: tx('traffic_' + i) })]), 'level'); $('bless').onclick = () => net.send({ t: 'set', bots: Math.max(0, room.opt.bots - 1) }); $('bmore').onclick = () => net.send({ t: 'set', bots: Math.min(5, room.opt.bots + 1) });
   $('start').onclick = () => { snd.wake(soundOn); net.send({ t: 'go' }); const d = document.documentElement; if (!fine && d.requestFullscreen && !cfg.noFull) d.requestFullscreen().catch(() => { }); };
-  const sbtn = () => { $('snd').textContent = tx(soundOn ? 'soundOn' : 'soundOff'); };
-  $('snd').onclick = () => { soundOn = !soundOn; store.set('sound', soundOn); snd.wake(soundOn); sbtn(); }; sbtn();
+  const sbtn = () => { $('snd').textContent = $('snd2').textContent = tx(soundOn ? 'soundOn' : 'soundOff'); };
+  $('snd').onclick = $('snd2').onclick = () => { soundOn = !soundOn; store.set('sound', soundOn); snd.wake(soundOn); sbtn(); }; sbtn();
   function paint() {
     if (!room || phase === 'run' || phase === 'watch') return; const boss = room.host === my, o = room.opt; $('rcode').textContent = room.code; const p = who(my); if (p && p.car !== car) { car = p.car; mark(); }
     const ln = n => n === 1 ? tx('win1') : tx('winN', { n });
@@ -99,7 +111,7 @@ export function start(makeNet, cfg = {}) {
   // ---- hands: hold a side to move over, both sides to brake
   const hold = new Map(), keys = new Set(); const sideOf = x => x < innerWidth / 2 ? 'l' : 'r', pads = () => { const v = new Set(hold.values()); $('left').classList.toggle('on', v.has('l') || keys.has('l')); $('right').classList.toggle('on', v.has('r') || keys.has('r')); $('hud').classList.toggle('braking', !!hands().brake); };
   const H = $('hud'); H.addEventListener('pointerdown', e => { e.preventDefault(); snd.wake(soundOn); if (phase === 'watch') { const L = others(T()).sort((x, y) => x.n - y.n); if (L.length) { const i = L.findIndex(p => p.n === follow), d = sideOf(e.clientX) === 'r' ? 1 : -1; follow = L[((i < 0 ? 0 : i + d) + L.length) % L.length].n; } return; } hold.set(e.pointerId, sideOf(e.clientX)); pads(); }); H.addEventListener('pointermove', e => { if (hold.has(e.pointerId)) { hold.set(e.pointerId, sideOf(e.clientX)); pads(); } }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) addEventListener(n, e => { hold.delete(e.pointerId); pads(); });
-  const KEY = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowDown: 'b', s: 'b', S: 'b', ' ': 'b' }; addEventListener('keydown', e => { const k = KEY[e.key]; if (k && phase === 'run') { e.preventDefault(); keys.add(k); pads(); } }); addEventListener('keyup', e => { const k = KEY[e.key]; if (k) { keys.delete(k); pads(); } }); addEventListener('blur', () => { keys.clear(); hold.clear(); pads(); }); for (const n of ['touchmove', 'gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(n, e => { if (phase === 'run') e.preventDefault(); }, { passive: false });
+  const KEY = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowDown: 'b', s: 'b', S: 'b', ' ': 'b' }; addEventListener('keydown', e => { const k = KEY[e.key]; if (k && (phase === 'run' || phase === 'solo')) { e.preventDefault(); keys.add(k); pads(); } }); addEventListener('keyup', e => { const k = KEY[e.key]; if (k) { keys.delete(k); pads(); } }); addEventListener('blur', () => { keys.clear(); hold.clear(); pads(); }); for (const n of ['touchmove', 'gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(n, e => { if (phase === 'run') e.preventDefault(); }, { passive: false });
   function hands() { const v = new Set([...hold.values(), ...keys]); let s = (v.has('l') ? 1 : 0) - (v.has('r') ? 1 : 0), b = v.has('b') || v.has('l') && v.has('r'); for (const g of navigator.getGamepads ? navigator.getGamepads() : []) if (g) { const x = Math.abs(g.axes[0]) > .15 ? g.axes[0] : (g.buttons[15] && g.buttons[15].pressed ? 1 : 0) - (g.buttons[14] && g.buttons[14].pressed ? 1 : 0); if (x) s = -x; if (g.buttons[6] && g.buttons[6].value > .3 || g.buttons[1] && g.buttons[1].pressed) b = true; } return { steer: s, brake: b }; }
 
   // ---- words on the screen
@@ -107,16 +119,77 @@ export function start(makeNet, cfg = {}) {
   function events(t) { for (const [k, v] of me.ev) {
     if (k === 'close') { say(tx('close', { v })); snd.whoosh(0); } else if (k === 'hair') { say(tx('hair', { v }), 'hot'); snd.whoosh(1); buzz(12); } else if (k === 'thread') { say(tx('thread', { v }), 'hot'); snd.whoosh(1); snd.tone([660, 990], .08, .2); buzz(20); }
     else if (k === 'bank') { say(tx('banked', { v: nf(v) }), 'gold'); snd.tone([523, 784], .12, .25); } else if (k === 'scrape') { say(tx('scrape'), 'dim'); snd.scrape(); buzz(30); shake = .35; } else if (k === 'crash') { say(v ? tx('crashLost', { v: nf(v) }) : tx('crash'), 'bad'); snd.crash(); buzz(120); shake = 1; }
-    if (k !== 'close' && k !== 'scrape') net.send({ t: 'ev', k, v }); } me.ev.length = 0; }
+    if (k !== 'close' && k !== 'scrape' && net && phase === 'run') net.send({ t: 'ev', k, v }); } me.ev.length = 0; }
   const buzz = n => { try { navigator.vibrate && navigator.vibrate(n); } catch (e) { } };
   const mini = $('mini').getContext('2d'); let miniT = 0, box = null; function map(list) { const c = mini, W = 220; if (!box) { const a = Math.min(...ROAD.x), b = Math.max(...ROAD.x), p = Math.min(...ROAD.z), q = Math.max(...ROAD.z), k = 180 / Math.max(b - a, q - p); box = (x, z) => [W / 2 - (x - (a + b) / 2) * k, W / 2 - (z - (p + q) / 2) * k]; }
     c.clearRect(0, 0, W, W); c.beginPath(); for (let i = 0; i < ROAD.N; i += 20) c.lineTo(...box(ROAD.x[i], ROAD.z[i])); c.closePath(); c.lineWidth = 15; c.strokeStyle = '#15130fb0'; c.stroke(); c.lineWidth = 5; c.strokeStyle = '#fff'; c.stroke(); const o = {}; for (const p of list) { roadAt(p.s, 0, o); c.beginPath(); c.arc(...box(o.x, o.z), p.me ? 13 : 9, 0, 7); c.fillStyle = p.color; c.fill(); c.lineWidth = 4; c.strokeStyle = p.me ? '#fff' : '#15130f'; c.stroke(); } }
   function hud(t, list, dt, M = me) { // M: whose numbers are shown (you, or the driver you're watching)
-    const left = Math.max(0, room.opt.secs - Math.max(0, t)), q = Math.ceil(left); $('clock').textContent = Math.floor(q / 60) + ':' + String(q % 60).padStart(2, '0'); $('clock').classList.toggle('low', q <= 10); $('score').textContent = nf(M.score); $('kmh').firstChild.textContent = Math.round(M.v * 3.6);
+    const secs = solo && phase === 'solo' ? (solo.mode === 'daily' ? solo.secs : 0) : room.opt.secs, left = Math.max(0, secs - Math.max(0, t)), q = secs ? Math.ceil(left) : 1; $('clock').textContent = secs ? Math.floor(q / 60) + ':' + String(q % 60).padStart(2, '0') : '♥'.repeat(solo.left) + '♡'.repeat(LIVES - solo.left); $('clock').classList.toggle('low', q <= 10); $('score').textContent = nf(M.score); $('kmh').firstChild.textContent = Math.round(M.v * 3.6);
     show('combo', M.pend > 1); if (M.pend > 1) { $('cm').textContent = 'x' + (M.mult.toFixed(1).replace('.0', '')); $('cp').textContent = nf(M.pend); $('cb').style.width = Math.min(100, (M.hold || 0) / 3.5 * 100) + '%'; $('combo').classList.toggle('with', M.convoy > 0); }
     if ((noteT -= dt) < 0 && $('note').textContent) $('note').textContent = ''; const n = t < 0 ? String(Math.ceil(-t)) : t < .8 ? tx('go') : q <= 0 ? tx('time') : ''; if (n !== lastCount) { lastCount = n; show('big', !!n); $('big').textContent = n; if (n) snd.tone([n === tx('go') ? 880 : n === tx('time') ? 392 : 440], .12, .3); }
     if ((miniT -= dt) < 0) { miniT = .2; map(list); const L = list.map(p => ({ ...p })).sort((a, b) => b.score - a.score); $('board').replaceChildren(...L.map(p => { const l = el('li', p.me ? 'me' : ''), d = el('i'), g = Math.round(p.s - M.s); d.style.background = p.color; l.append(d, el('b', '', p.name), el('span', '', nf(p.score)), el('small', '', p.me || !me ? '' : Math.abs(g) < 8 ? tx('beside') : tx(g > 0 ? 'ahead' : 'back', { m: Math.abs(g) }))); return l; })); }
   }
+
+  // ---- alone: the Daily Run and Endless. Fixed steps, every input written down, so the server can drive it again.
+  let solo = null, soloMode = 'daily', today = null, tape = null, acc = 0, soloT = 0, boardTab = 'day', boardReq = 0;
+  const API = apiBase(), ac = () => { try { return { uid: localStorage.getItem('hr-uid') || '', token: localStorage.getItem('hr-token') || '', signed: !!localStorage.getItem('hr-acct') }; } catch (e) { return { uid: '', token: '', signed: false }; } };
+  const getJ = async u => { const r = await fetch(API + u); if (!r.ok) throw new Error(r.status); return r.json(); };
+  const bestKey = () => soloMode === 'daily' ? 'best.d.' + (today ? today.key : '') : 'best.e';
+  async function loadDay() { try { today = await getJ('/api/traffic/day'); } catch (e) { today = null; setTimeout(loadDay, 8000); } paintModes(); }
+  function paintModes() {
+    $('dInfo').textContent = today ? tx('todayIs', { p: tx('look_' + today.look), x: tx('twist_' + today.twist) }) : tx('dailyOff'); $('mDaily').disabled = !today;
+    const d = today && store.get('best.d.' + today.key, 0), e = store.get('best.e', 0); $('dBest').textContent = d ? tx('yourBest', { v: nf(d) }) : ''; $('eBest').textContent = e ? tx('yourBest', { v: nf(e) }) : '';
+  }
+  function openSolo(m) {
+    soloMode = m; boardTab = m === 'daily' ? 'day' : 'week'; phase = 'menu'; me = null; solo = null; document.body.classList.add('solo');
+    if (m === 'daily' && today) { const d = dailyOf(today.dn); sc.setLook(d.look); tr = new Solo({ mode: 'daily', day: d, car }).tr; } else { sc.setLook(null); tr = new Solo({ mode: 'endless', seed: 7, car }).tr; }
+    $('sTitle').textContent = tx(m === 'daily' ? 'dailyRun' : 'endless'); $('sSub').textContent = m === 'daily' ? (today ? tx('todayIs', { p: tx('look_' + today.look), x: tx('twist_' + today.twist) }) + ' · ' : '') + tx('dailyNote') : tx('endlessNote');
+    $('sTabs').replaceChildren(...(m === 'daily' ? ['day', 'yday'] : ['week', 'all']).map(b => { const x = el('button', '', tx('tab_' + b)); x.dataset.v = b; x.onclick = () => { boardTab = b; loadBoard(); }; return x; }));
+    $('sGo').textContent = tx('start'); show('sDone', false); show('sSign', !ac().signed); show('join', false); show('room', false); show('hud', false); show('solo', true); $('solo').querySelector('.in').scrollTop = 0; mark(); loadBoard();
+  }
+  async function loadBoard() {
+    for (const b of $('sTabs').children) { const on = b.dataset.v === boardTab; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+    const n = ++boardReq, a = ac(); $('sBoard').replaceChildren(el('li', 'note', tx('boardLoading'))); $('sMe').textContent = '';
+    let j; try { j = await getJ('/api/traffic/board?b=' + boardTab + '&me=' + encodeURIComponent(a.uid)); } catch (e) { if (n === boardReq) $('sBoard').replaceChildren(el('li', 'note', tx('boardOff'))); return; }
+    if (n !== boardReq) return;
+    $('sBoard').replaceChildren(...(j.rows.length ? j.rows.slice(0, 10).map(r => { const l = el('li', r.id === a.uid ? 'me' : ''), d = el('i'); d.style.background = r.c; l.append(el('span', 'rk', String(r.rank)), d, el('b', '', r.n), el('span', 'sc', nf(r.s))); return l; }) : [el('li', 'note', tx('noRuns'))]));
+    $('sMe').textContent = j.me && j.me.rank > 10 ? tx('youRank', { r: j.me.rank, v: nf(j.me.s) }) : '';
+  }
+  function soloGo() {
+    snd.wake(soundOn); const seed = 1 + Math.floor(Math.random() * 2147483000);
+    if (soloMode === 'daily' && !today) return;
+    solo = soloMode === 'daily' ? new Solo({ mode: 'daily', day: dailyOf(today.dn), car }) : new Solo({ mode: 'endless', seed, car }); solo.seed = seed; solo.dn = today ? today.dn : 0;
+    tr = solo.tr; me = solo.me; tape = new Tape(); acc = 0; soloT = -3; phase = 'solo'; lastCount = ''; last = 0; shake = 0;
+    show('solo', false); show('hud', true); $('note').textContent = ''; hold.clear(); pads(); awake();
+    const d = document.documentElement; if (!fine && d.requestFullscreen && !cfg.noFull) d.requestFullscreen().catch(() => { });
+  }
+  // the countdown, then fixed steps for the time that passed (a hidden tab pauses the run)
+  function soloStep(dt) {
+    if (soloT < 0) { soloT = Math.min(0, soloT + dt); if (soloT === 0) acc = 0; return soloT; }
+    if (!solo.over) { acc = Math.min(acc + dt, .25); while (acc >= DT && !solo.over) { acc -= DT; const k = inCode(hands()); tape.add(k); solo.step(uncode(k)); } events(solo.t); if (solo.over) soloEnd(); }
+    return solo.t;
+  }
+  async function soloEnd() {
+    const run = solo, score = Math.round(run.me.score), crashed = run.mode === 'endless' && (run.me.crashes || 0) >= LIVES, k = bestKey(), was = store.get(k, 0);
+    if (score > was) store.set(k, score);
+    snd.tone([crashed ? 330 : 523, crashed ? 247 : 659], .15, .3); say(crashed ? tx('crashedOut') : tx('timeUp'), crashed ? 'bad' : 'gold');
+    setTimeout(() => { if (solo !== run) return; phase = 'done'; me = null; show('hud', false); show('solo', true); show('sDone', true); $('solo').querySelector('.in').scrollTop = 0;
+      $('sHead').textContent = crashed ? tx('crashedOut') : tx('yourScore'); $('sScore').textContent = nf(score); $('sGo').textContent = tx('playAgain'); paintModes(); }, 1400);
+    $('sNote').textContent = score > was && was ? tx('newBest') : '';
+    const a = ac(); if (!a.signed || !a.uid) { show('sSign', true); return; }
+    $('sNote').textContent = tx('saving');
+    try {
+      const r = await fetch(API + '/api/traffic/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uid: a.uid, token: a.token, mode: run.mode, dn: run.dn, seed: run.seed, car: run.car, ins: tape.a, score, n: store.get('name', '') }) });
+      const j = await r.json(); if (solo !== run) return;
+      if (!j.saved) { show('sSign', j.why === 'signin'); $('sNote').textContent = j.why === 'signin' ? '' : tx('notSaved'); return; }
+      const B = j.boards, first = run.mode === 'daily' ? ['day', B.day] : ['week', B.week];
+      $('sNote').textContent = (j.score > (first[1].was || 0) && first[1].was ? tx('newBest') + ' ' : '') + tx('rankIs', { r: first[1].rank, b: tx('tab_' + first[0]) }) + (B.all ? ' · ' + tx('rankIs', { r: B.all.rank, b: tx('tab_all') }) : '');
+      boardTab = first[0]; loadBoard();
+    } catch (e) { if (solo === run) $('sNote').textContent = tx('notSaved'); }
+  }
+  $('mDaily').onclick = () => openSolo('daily'); $('mEndless').onclick = () => openSolo('endless'); $('sGo').onclick = soloGo;
+  $('sBack').onclick = () => { solo = null; me = null; phase = 'join'; document.body.classList.remove('solo'); show('solo', false); show('join', true); paintModes(); };
+  loadDay();
 
   // ---- every frame
   const a = new THREE.Vector3(), b = new THREE.Vector3(), O = {}, Q = {}; let last = 0, spinT = 0, cd = 0, slow = 0, warm = 0; const cam = { d: 0, v: 25 };
@@ -124,14 +197,14 @@ export function start(makeNet, cfg = {}) {
   function frame(now) {
     requestAnimationFrame(frame); if (document.hidden) return; const dt = Math.min(.1, (now - (last || now)) / 1000); last = now; spinT += dt; sc.size(); const wide = sc.cam.aspect;
     if (dt && ++warm > 60) { slow += (dt - slow) * .03; if (slow > .027 && sc.ratio > .75) { sc.ratio = Math.max(.75, sc.ratio - .25); slow = .016; warm = 0; } }
-    if (phase === 'run' && me && room) {
-      const t = T(), end = room.opt.secs, L = others(t);
-      if (t < 0) { me.s = grid(my).s + FLOW * t; me.v = FLOW; me.steer = 0; } else if (t <= end) { // lost time (a call, a stutter) is skipped, not replayed
+    if (phase === 'solo' && solo || phase === 'run' && me && room) {
+      const S1 = phase === 'solo', t = S1 ? soloStep(dt) : T(), end = S1 ? 1e9 : room.opt.secs, L = S1 ? [] : others(t);
+      if (S1) { } else if (t < 0) { me.s = grid(my).s + FLOW * t; me.v = FLOW; me.steer = 0; } else if (t <= end) { // lost time (a call, a stutter) is skipped, not replayed
         const inp = hands(), front = Math.max(0, ...L.map(p => p.s - me.s)), near = L.filter(p => Math.abs(p.s - me.s) < 30).map(p => [p.s - me.s, p.d]), n = Math.max(1, Math.ceil(dt * 90)); for (let i = 1; i <= n; i++) me.step(dt / n, inp, t - dt + dt * i / n, tr, front, near); events(t);
       } else { if (!ended) { ended = 1; me.bank(); events(t); sentAt = 0; } me.v = Math.max(FLOW, me.v - 14 * dt); me.s += me.v * dt; me.d += (Math.max(-9, Math.min(9, me.d)) - me.d) * dt; me.ghost = 1; me.steer = me.vd = 0; }
-      if (now - sentAt > 80) { sentAt = now; const r = v => Math.round(v * 100) / 100; net.send({ t: 'st', a: [Math.round(Math.min(t, end) * 1000), r(me.s), r(me.d), r(me.v), r(me.vd), r(me.steer), Math.round(me.score), Math.round(me.pend), r(me.mult), (me.ghost > 0 && !ended ? 1 : 0) | (me.spin > 0 ? 2 : 0) | me.brake * 4] }); }
-      const mine = { n: my, name: who(my) ? who(my).name : '', car: me.id, color: COLORS[my], s: me.s, d: me.d, v: me.v, vd: me.vd, steer: me.steer, spin: me.spin, ghost: ended ? 0 : me.ghost, brake: me.brake, score: Math.round(me.score), me: 1 };
-      sc.at = me.s; sc.traffic(tr, t, me.s); sc.players([mine, ...L], dt, spinT, { me }); hud(t, [mine, ...L], dt); snd.engine(me.v, 1, me.brake ? .2 : 1);
+      if (!S1 && now - sentAt > 80) { sentAt = now; const r = v => Math.round(v * 100) / 100; net.send({ t: 'st', a: [Math.round(Math.min(t, end) * 1000), r(me.s), r(me.d), r(me.v), r(me.vd), r(me.steer), Math.round(me.score), Math.round(me.pend), r(me.mult), (me.ghost > 0 && !ended ? 1 : 0) | (me.spin > 0 ? 2 : 0) | me.brake * 4] }); }
+      const mine = { n: S1 ? 0 : my, name: S1 ? '' : who(my) ? who(my).name : '', car: me.id, color: COLORS[S1 ? 0 : my], s: me.s, d: me.d, v: me.v, vd: me.vd, steer: me.steer, spin: me.spin, ghost: ended ? 0 : me.ghost, brake: me.brake, score: Math.round(me.score), me: 1 };
+      sc.at = me.s; sc.traffic(tr, Math.max(t, S1 ? 0 : t), me.s); sc.players([mine, ...L], dt, spinT, { me, noTags: S1 }); hud(t, [mine, ...L], dt); snd.engine(me.v, 1, me.brake ? .2 : 1);
       cam.d += (me.d * .86 - cam.d) * Math.min(1, dt * 7); cam.v += (me.v - cam.v) * Math.min(1, dt * 3); shake = Math.max(0, shake - dt * 2.4); const tall = wide < 1, back = (tall ? 9.5 : 7.2) + (cam.v - 40) * .035, k = shake * shake * .5;
       roadAt(me.s - back, cam.d, O); a.set(O.x + (Math.random() - .5) * k, O.y + (tall ? 4.1 : 3) + (Math.random() - .5) * k, O.z); roadAt(me.s + (tall ? 17 : 20), cam.d * .9 + me.d * .1, O); b.set(O.x, O.y + (tall ? .2 : .9), O.z); sc.look(a, b, (tall ? 72 : 60) + Math.max(0, cam.v - 40) * .35, me.steer * .018); sc.draw(me.s);
     } else if (phase === 'watch' && room) { // sitting out: follow one of the drivers, with their numbers on the HUD
