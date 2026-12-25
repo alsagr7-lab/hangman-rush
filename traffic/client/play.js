@@ -41,11 +41,11 @@ const HTML = () => `
 <section id="solo" class="panel" hidden><div class="in">
   <div class="head"><button id="sBack" class="sm">${tx('back')}</button><button id="snd2" class="sm"></button></div>
   <h1 id="sTitle"></h1><p id="sSub"></p>
-  <div id="sDone" hidden><p id="sHead"></p><p id="sScore"></p><p id="sNote" aria-live="polite"></p></div>
+  <div id="sDone" hidden><p id="sHead"></p><p id="sScore"></p><p id="sNote" aria-live="polite"></p><button class="sm" id="sWatch" hidden>${tx('watchMine')}</button></div>
+  <div id="sSign" hidden><p>${tx('signIn')}</p><div id="gslot"></div><p id="sSignMsg" aria-live="polite"></p></div>
   <h2>${tx('yourCar')}</h2><div id="scars" role="radiogroup" aria-label="${tx('yourCar')}"></div>
   <h2>${tx('board')}</h2><div class="pick" id="sTabs"></div><div class="pick" id="sMany"><button id="sAll" hidden>${tx('watchAll')}</button><button id="sTop" hidden>${tx('raceTop')}</button></div><ol id="sBoard"></ol><p id="sMe"></p>
   <p id="sGhost" hidden><span id="sGhostT"></span> <button id="sGhostX" class="sm">✕</button></p>
-  <p id="sSign" hidden>${tx('signIn')} <a href="/">${tx('signInBtn')}</a></p>
 </div><div class="dock"><button class="go" id="sGo">${tx('start')}</button></div></section>
 <div id="watch" hidden><b id="wtitle"></b><span id="wsub"></span></div>
 <div id="lost" hidden>${tx('lost')}</div>`;
@@ -138,7 +138,7 @@ export function start(makeNet, cfg = {}) {
   const API = apiBase(), ac = () => { try { return { uid: localStorage.getItem('hr-uid') || '', token: localStorage.getItem('hr-token') || '', signed: !!localStorage.getItem('hr-acct') }; } catch (e) { return { uid: '', token: '', signed: false }; } };
   const getJ = async u => { const r = await fetch(API + u); if (!r.ok) throw new Error(r.status); return r.json(); };
   const bestKey = () => soloMode === 'daily' ? 'best.d2.' + (today ? today.key : '') : 'best.e';
-  async function loadDay() { try { today = await getJ('/api/traffic/day'); } catch (e) { today = null; setTimeout(loadDay, 8000); } paintModes(); }
+  async function loadDay() { try { today = await getJ('/api/traffic/day'); } catch (e) { today = null; setTimeout(loadDay, 8000); } paintModes(); if (today) flushUnsent(); }
   function paintModes() {
     $('dInfo').textContent = today ? tx('todayIs', { p: tx('look_' + today.look), x: tx('twist_' + today.twist) }) : tx('dailyOff'); $('mDaily').disabled = !today;
     const d = today && store.get('best.d2.' + today.key, 0), e = store.get('best.e', 0); $('dBest').textContent = d ? tx('yourBest', { v: nf(d) }) : ''; $('eBest').textContent = e ? tx('yourBest', { v: nf(e) }) : '';
@@ -148,7 +148,7 @@ export function start(makeNet, cfg = {}) {
     if (m === 'daily' && today) { const d = dailyOf(today.dn); sc.setLook(d.look); tr = new Solo({ mode: 'daily', day: d, car }).tr; } else { sc.setLook(null); tr = new Solo({ mode: 'endless', seed: 7, car }).tr; }
     $('sTitle').textContent = tx(m === 'daily' ? 'dailyRun' : 'endless'); $('sSub').textContent = m === 'daily' ? (today ? tx('todayIs', { p: tx('look_' + today.look), x: tx('twist_' + today.twist) }) + ' · ' : '') + tx('dailyNote') : tx('endlessNote');
     $('sTabs').replaceChildren(...(m === 'daily' ? ['day', 'yday'] : ['week', 'all']).map(b => { const x = el('button', '', tx('tab_' + b)); x.dataset.v = b; x.onclick = () => { boardTab = b; loadBoard(); }; return x; }));
-    if (!back) { $('sGo').textContent = tx('start'); show('sDone', false); } show('sSign', !ac().signed); show('join', false); show('room', false); show('hud', false); show('solo', true); $('solo').querySelector('.in').scrollTop = 0; mark(); loadBoard();
+    if (!back) { $('sGo').textContent = tx('start'); show('sDone', false); show('sWatch', false); } paintSign(); show('join', false); show('room', false); show('hud', false); show('solo', true); $('solo').querySelector('.in').scrollTop = 0; mark(); loadBoard();
   }
   async function loadBoard() {
     for (const b of $('sTabs').children) { const on = b.dataset.v === boardTab; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
@@ -185,31 +185,93 @@ export function start(makeNet, cfg = {}) {
     setTimeout(() => { if (solo !== run) return; phase = 'done'; me = null; show('gline', false); show('hud', false); show('solo', true); show('sDone', true); $('solo').querySelector('.in').scrollTop = 0;
       $('sHead').textContent = crashed ? tx('crashedOut') : tx('yourScore'); $('sScore').textContent = nf(score); $('sGo').textContent = tx('playAgain'); paintModes(); }, 1400);
     $('sNote').textContent = score > was && was ? tx('newBest') : '';
-    const a = ac(); if (!a.signed || !a.uid) { show('sSign', true); return; }
-    $('sNote').textContent = tx('saving');
-    try {
-      const r = await fetch(API + '/api/traffic/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uid: a.uid, token: a.token, mode: run.mode, dn: run.dn, seed: run.seed, car: run.car, ins: tape.a, score, n: store.get('name', '') }) });
-      const j = await r.json(); if (solo !== run) return;
-      if (!j.saved) { show('sSign', j.why === 'signin'); $('sNote').textContent = j.why === 'signin' ? '' : tx('notSaved'); return; }
-      const B = j.boards, first = run.mode === 'daily' ? ['day', B.day] : ['week', B.week];
-      $('sNote').textContent = (j.score > (first[1].was || 0) && first[1].was ? tx('newBest') + ' ' : '') + tx('rankIs', { r: first[1].rank, b: tx('tab_' + first[0]) }) + (B.all ? ' · ' + tx('rankIs', { r: B.all.rank, b: tx('tab_all') }) : '');
-      boardTab = first[0]; loadBoard();
-    } catch (e) { if (solo === run) $('sNote').textContent = tx('notSaved'); }
+    const body = { mode: run.mode, dn: run.dn, seed: run.seed, car: run.car, ins: tape.a, score, n: store.get('name', '') }; lastBody = body; keepUnsent(body); show('sWatch', true);
+    if (!ac().signed || !ac().uid) { paintSign(); return; }
+    sendRun(body, run);
   }
+  // Every finished run is kept on this device (the best per mode; the Daily Run only for its day) until the server has
+  // it, so a guest who signs in later, here or on another Rush Games page, still gets its points and replay.
+  let lastBody = null;
+  const unsent = () => { try { const u = JSON.parse(localStorage.getItem('trs-unsent') || '{}'); return u && typeof u === 'object' ? u : {}; } catch (e) { return {}; } };
+  const putUnsent = u => { try { localStorage.setItem('trs-unsent', JSON.stringify(u)); } catch (e) { } };
+  function keepUnsent(b) { const u = unsent(), o = u[b.mode]; if (!o || (b.mode === 'daily' && o.dn !== b.dn) || b.score > o.score) { u[b.mode] = b; putUnsent(u); } }
+  function dropUnsent(b) { const u = unsent(), o = u[b.mode]; if (o && o.score === b.score && o.dn === b.dn && o.seed === b.seed) { delete u[b.mode]; putUnsent(u); } }
+  // one run to the server -> its answer, or null when it couldn't be reached (the run stays kept)
+  async function postRun(b) {
+    const a = ac(); let r, j;
+    try { r = await fetch(API + '/api/traffic/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uid: a.uid, token: a.token, ...b }) }); j = await r.json(); } catch (e) { return null; }
+    if (j && j.saved) dropUnsent(b); else if (j && j.why === 'signin') { try { localStorage.removeItem('hr-acct'); } catch (e) { } }
+    else if (r.status === 400) dropUnsent(b); // a closed day or a run that can't be checked won't ever count
+    return j;
+  }
+  async function sendRun(b, run) {
+    $('sNote').textContent = tx('saving');
+    const j = await postRun(b); if (solo !== run) return;
+    if (!j) { $('sNote').textContent = tx('notSaved'); return; }
+    if (!j.saved) { if (j.why === 'signin') { paintSign(); $('sNote').textContent = ''; } else $('sNote').textContent = tx('notSaved'); return; }
+    show('sSign', false);
+    const B = j.boards, first = run.mode === 'daily' ? ['day', B.day] : ['week', B.week];
+    $('sNote').textContent = (j.score > (first[1].was || 0) && first[1].was ? tx('newBest') + ' ' : '') + tx('rankIs', { r: first[1].rank, b: tx('tab_' + first[0]) }) + (B.all ? ' · ' + tx('rankIs', { r: B.all.rank, b: tx('tab_all') }) : '');
+    boardTab = first[0]; loadBoard();
+  }
+  // signed in now (here, or earlier on another page): send what this device kept
+  async function flushUnsent() {
+    if (!ac().signed || !ac().uid) return; const u = unsent(), cur = solo && phase === 'done' ? solo : null;
+    for (const k of ['daily', 'endless']) { const b = u[k]; if (!b) continue; if (k === 'daily' && today && b.dn !== today.dn) { dropUnsent(b); continue; }
+      const same = cur && lastBody && b.mode === lastBody.mode && b.score === lastBody.score && b.dn === lastBody.dn && b.seed === lastBody.seed;
+      if (same) await sendRun(b, cur); else await postRun(b); }
+    if (phase === 'menu' || phase === 'done') loadBoard();
+  }
+  // ---- signing in with Google right here: the same account as the other Rush Games pages. Google's script is only
+  // fetched once the player taps our button, so opening the page tells Google nothing.
+  let authCfg = null, gsiP = null, gsiDrawn = false;
+  const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
+  function ids() {
+    let uid = '', token = ''; try { uid = localStorage.getItem('hr-uid') || ''; token = localStorage.getItem('hr-token') || ''; if (!uid) localStorage.setItem('hr-uid', uid = 'p_' + rnd(10)); if (!token) localStorage.setItem('hr-token', token = rnd(24)); } catch (e) { }
+    return { uid, token };
+  }
+  async function paintSign() {
+    const on = !ac().signed; show('sSign', on); if (!on) return;
+    if (!authCfg) { try { authCfg = await getJ('/api/auth/config?uid=' + encodeURIComponent(ac().uid)); } catch (e) { authCfg = { google: null }; } }
+    if (!authCfg.google) { $('gslot').replaceChildren(el('p', 'note', tx('signInHome'))); return; }
+    if (gsiDrawn) return; const b = el('button', 'gbtn'), g = el('span', 'g', 'G'); b.append(g, el('span', '', tx('gBtn'))); b.onclick = drawGsi; $('gslot').replaceChildren(b);
+  }
+  function loadGsi() {
+    return gsiP || (gsiP = new Promise((res, rej) => {
+      const sc2 = document.createElement('script'); sc2.src = 'https://accounts.google.com/gsi/client'; sc2.async = true;
+      sc2.onload = () => { try { window.google.accounts.id.initialize({ client_id: authCfg.google, callback: r => onCred(r, false) }); res(); } catch (e) { rej(e); } };
+      sc2.onerror = () => { gsiP = null; rej(new Error('gsi')); }; document.head.appendChild(sc2);
+    }));
+  }
+  async function drawGsi() {
+    const slot = $('gslot'); slot.replaceChildren(el('p', 'note', tx('boardLoading')));
+    try { await loadGsi(); } catch (e) { $('sSignMsg').textContent = tx('signFail'); gsiDrawn = false; paintSign(); return; }
+    slot.textContent = ''; gsiDrawn = true; window.google.accounts.id.renderButton(slot, { type: 'standard', theme: 'filled_black', size: 'large', text: 'signin_with', shape: 'pill', width: Math.min(360, Math.max(200, slot.clientWidth || 300)), locale: lang });
+  }
+  async function onCred(resp, confirm) {
+    $('sSignMsg').textContent = ''; const me0 = ids();
+    let r, j = null; try { r = await fetch(API + '/api/auth/google', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential: resp.credential, uid: me0.uid, token: me0.token, confirm: !!confirm }) }); j = await r.json(); } catch (e) { $('sSignMsg').textContent = tx('signFail'); return; }
+    if (r.status === 409 && j && j.need === 'switch') { const b = el('button', 'sm', tx('switchOk')); b.onclick = () => onCred(resp, true); $('sSignMsg').replaceChildren(el('span', '', tx('switchQ') + ' '), b); return; }
+    if (!r.ok) { $('sSignMsg').textContent = r.status === 409 ? tx('signTaken') : tx('signFail'); return; }
+    try { localStorage.setItem('hr-acct', JSON.stringify({ email: j.email || '' })); if (j.uid && j.uid !== me0.uid) { localStorage.setItem('hr-uid', j.uid); localStorage.setItem('hr-token', j.token); } } catch (e) { }
+    show('sSign', false); authCfg = null; gsiDrawn = false;
+    flushUnsent();
+  }
+
   // ---- replays: watch a player's best run (play, pause, a slider, 2×) or race it as a ghost
   let view = null, ghosts = [], dragging = false, allIds = [];
   const runOf = r => r.mode === 'daily' ? { mode: 'daily', day: dailyOf(r.dn), car: r.car } : { mode: 'endless', seed: r.seed, car: r.car };
   async function fetchReplay(b, id) { const r = await getJ('/api/traffic/replay?b=' + b + '&id=' + encodeURIComponent(id)); return { r, T: trackOf(runOf(r), r.ins) }; }
   const clockOf = x => { const q = Math.floor(x); return Math.floor(q / 60) + ':' + String(q % 60).padStart(2, '0'); };
-  async function watchRun(b, ids) {
-    ids = [].concat(ids); const got = (await Promise.all(ids.map(id => fetchReplay(b, id).then(x => ({ ...x, id }), () => null)))).filter(Boolean);
+  async function watchRun(b, ids, mine) {
+    ids = [].concat(ids); const got = mine ? [mine] : (await Promise.all(ids.map(id => fetchReplay(b, id).then(x => ({ ...x, id }), () => null)))).filter(Boolean);
     if (!got.length) { $('sNote').textContent = tx('noReplay'); show('sDone', true); return; }
     const r0 = got[0].r, list = got.map(({ r, T: tk, id }) => ({ T: tk, id, car: r.car, name: r.n, c: r.c, s: r.s, M: { id: r.car, hold: 0, convoy: 0, ev: [] } }));
     view = { list, f: 0, T: { t: Math.max(...list.map(x => x.T.t)) }, mode: r0.mode, t: 0, play: true, speed: 1 };
     sc.setLook(r0.mode === 'daily' ? dailyOf(r0.dn).look : null); tr = got[0].T.tr; phase = 'replay'; solo = null; lastCount = ''; shake = 0;
     replayStep(0); paintWho(); show('solo', false); show('hud', true); show('wbar', true); document.body.classList.add('replaying'); paintBar();
   }
-  const paintWho = () => { const x = view.list[view.f]; $('wwho').textContent = view.list.length > 1 ? tx('watchingAll', { n: view.list.length, who: x.name, v: nf(x.s) }) : tx('replayOf', { n: x.name, v: nf(x.s) }); };
+  const paintWho = () => { const x = view.list[view.f]; $('wwho').textContent = view.list.length > 1 ? tx('watchingAll', { n: view.list.length, who: x.name, v: nf(x.s) }) : x.id === 'mine' ? tx('yourRun', { v: nf(x.s) }) : tx('replayOf', { n: x.name, v: nf(x.s) }); };
   // the other runs being watched, drawn beside the one the camera follows
   const replayCars = () => view.list.map((x, i) => i === view.f ? null : { n: 'rp:' + x.id + x.car, name: x.name, car: x.car, color: x.c, s: x.M.s, d: x.M.d, v: x.M.v, vd: x.M.vd, steer: x.M.steer, spin: x.M.spin, ghost: x.M.ghost, brake: x.M.brake, score: Math.round(x.M.score || 0) }).filter(Boolean);
   // move the replay on by dt (when playing) and put the car where the run had it
@@ -239,7 +301,8 @@ export function start(makeNet, cfg = {}) {
     let ahead = 0; const my = me ? me.score : 0, L = ghosts.map(g => { const o = trackAt(g.T, Math.max(0, t), g.M); if (my > o.score) ahead++; return { n: 'gh:' + g.id + g.car, name: g.name, car: g.car, color: g.c, s: o.s, d: o.d, v: o.v, vd: o.vd, steer: o.steer, spin: o.spin, ghost: 0, brake: o.brake, see: 1, score: Math.round(o.score) }; });
     $('gline').textContent = L.length === 1 ? tx('ghostIs', { n: L[0].name, v: nf(L[0].score) }) : tx('aheadOf', { n: ahead, of: L.length }); return L;
   }
-  $('sAll').onclick = () => watchRun(boardTab, allIds); $('sTop').onclick = raceTop;
+  $('sAll').onclick = () => watchRun(boardTab, allIds);
+  $('sWatch').onclick = () => { const b = lastBody; if (!b) return; const r = { ...b, s: b.score, n: tx('you'), c: COLORS[0] }; watchRun('', [], { r, T: trackOf(runOf(r), b.ins), id: 'mine' }); }; $('sTop').onclick = raceTop;
   $('sGhostX').onclick = () => { ghosts = []; paintGhosts(); loadBoard(); };
   // rooms with friends sit behind Multiplayer (open straight away when the link has a room code)
   const friends = on => { show('friends', on); $('mMulti').setAttribute('aria-expanded', String(on)); $('mMulti').classList.toggle('on', on); };
