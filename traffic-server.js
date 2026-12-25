@@ -1,5 +1,5 @@
-// Traffic Rush (party): the racing game's rooms, run by the game server. A room is tied to a live party and named by
-// its 4-letter code; it lives in memory only (a restart ends the round, and the pages join again by themselves).
+// Traffic Rush (rushgames.cc/traffic): the racing game's rooms, run by the game server. A room is named by a 4-digit
+// code; it lives in memory only (a restart ends the round, and the pages make the same room again by themselves).
 // Its connection is /traffic/ws, kept apart from the party rooms' /ws. The game itself is in traffic/shared/ (ES
 // modules, loaded once at start-up) and the pages in site/traffic/ (built from traffic/client/ by traffic/build.mjs).
 const { WebSocketServer } = require("ws");
@@ -14,7 +14,9 @@ const rooms = new Map();        // CODE -> Room
 const perIp = new Map();        // ip -> open connections
 const wss = new WebSocketServer({ noServer: true, maxPayload: 2048 });
 
-function attach(partyLive, ipOf) {
+const fresh = () => { for (;;) { const c = String(1000 + Math.floor(Math.random() * 9000)); if (!rooms.has(c)) return c; } };
+
+function attach(ipOf) {
   load().catch(e => console.error("traffic rush didn't load:", e));
   wss.on("connection", (ws, req) => {
     const ip = ipOf(req);
@@ -32,12 +34,11 @@ function attach(partyLive, ipOf) {
       if (m.t === "hi") {
         if (ws.room) ws.room.leave(ws, now);
         if (++ws.tries > 40) { ws.close(); return; }
-        const code = String(m.room || "").replace(/[^A-Za-z]/g, "").slice(0, 4).toUpperCase();
-        let room = rooms.get(code);
-        if (!room) { // a room is made for a live party only (its big screen is connected)
-          if (code.length !== 4 || !partyLive(code)) { ws.send(JSON.stringify({ t: "no", why: "none" })); return; }
+        let code = String(m.room || "").replace(/\D/g, "").slice(0, 4), room = rooms.get(code);
+        if (!room) { // a new room (no code), or one that was lost when the server restarted (its pages ask again)
+          if (code && !(m.again && code.length === 4)) { ws.send(JSON.stringify({ t: "no", why: "none" })); return; }
           if (rooms.size >= LIMIT) { ws.send(JSON.stringify({ t: "no", why: "busy" })); return; }
-          room = new Room(code, now); rooms.set(code, room);
+          code = code || fresh(); room = new Room(code, now); rooms.set(code, room);
         }
         const bad = room.join(ws, m, now);
         if (bad) ws.send(JSON.stringify({ t: "no", why: bad }));

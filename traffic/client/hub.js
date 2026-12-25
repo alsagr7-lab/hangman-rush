@@ -20,21 +20,19 @@ export function start(makeNet, cfg = {}) {
   const rem = () => { document.documentElement.style.fontSize = Math.max(6, Math.min(innerWidth / 100, innerHeight / 56)) + 'px'; }; rem(); addEventListener('resize', rem);
   const gl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2')); } catch (e) { return false; } })();
   let room = null, mates = new Mates(), tr = null, trKey = '', want = store.get(tv ? 'heliTV' : 'heliPC', !tv && gl), heli = null, loading = false, follow = -1, focus = -1, focusT = 0, code = cfg.room || '', again = 0, last = 0, drawn = 0, listT = 0, slow = 0, seenN = 0, feedAt = [], big = '', cutT = 0;
-  const party = !!cfg.party; let hostUid = (new URLSearchParams(location.search).get('host') || '').slice(0, 40);
-  if (party) { document.body.classList.add('party'); addEventListener('message', e => { if (e.origin !== location.origin || !e.data || typeof e.data.rushTrafficHost !== 'string') return; hostUid = e.data.rushTrafficHost.slice(0, 40); if (room) net.send({ t: 'host', uid: hostUid }); }); }
   const net = makeNet(() => ({ t: 'hi', role: 'hub', room: code, again }), hear), T = () => room && room.t0 ? (net.now() - room.t0) / 1000 : 0, who = n => room.p.find(p => p.n === n), running = () => room && room.phase === 'run';
   let msgT = 0; const tell = (t, s = 6) => { $('msg').textContent = t; $('msg').hidden = !t; clearTimeout(msgT); if (t && s) msgT = setTimeout(() => { $('msg').hidden = true; }, s * 1000); };
   function hear(m) {
     if (m.t === 'down') tell(tx('connecting'), 0); else if (m.t === 'up') tell('');
-    else if (m.t === 'you') { again = 1; if (party && hostUid) net.send({ t: 'host', uid: hostUid }); }
-    else if (m.t === 'no') { if (party && code) { tell(tx('connecting'), 0); setTimeout(() => net.send({ t: 'hi', role: 'hub', room: code, again }), 1500); } else tell(m.why === 'none' ? tx('noRoomTV') : tx('cantShow')); }
+    else if (m.t === 'you') again = 1;
+    else if (m.t === 'no') { tell(m.why === 'none' ? tx('noRoomTV') : tx('cantShow')); if (code) { code = ''; again = 0; net.send({ t: 'hi', role: 'hub', room: '' }); } } // a code that's gone: make a new room
     else if (m.t === 'room') { const fresh = !room || room.code !== m.code, was = room && room.round, ph = room && room.phase; room = m; code = m.code; if (fresh) invite(); const k = m.seed + ':' + m.opt.level; if (m.phase === 'run' && (k !== trKey || was !== m.round)) { trKey = k; tr = new Traffic(m.seed, m.opt.level); mates.clear(); feedAt = []; focus = -1; focusT = 0; } if (ph !== m.phase) { listT = 0; big = ''; $('tbig').textContent = ''; } paint(); }
     else if (m.t === 'w') mates.take(m.p, T());
     else if (m.t === 'ev' && room) { const p = who(m.n); if (!p) return; const say = { crash: m.v ? tx('crashedLost', { v: nf(m.v) }) : tx('crashed'), thread: tx('threaded'), hair: '', bank: m.v >= 600 ? tx('bankedV', { v: nf(m.v) }) : '' }[m.k]; if (say) { feedAt.push({ p, say, k: m.k, at: Date.now() }); if (feedAt.length > 4) feedAt.shift(); feed(); }
       if (follow < 0 && (m.k === 'crash' || m.k === 'thread') && focusT < 90 && m.n !== focus && cutT > 2.5) { focus = m.n; focusT = 3.2; if (heli) heli.cut(m.k === 'crash' ? 2 : 0); cutT = 0; } }
   }
   const feed = () => { feedAt = feedAt.filter(f => Date.now() - f.at < 6000); kids($('feed'), feedAt.map(f => { const l = el('li', f.k), i = el('i'); i.style.background = COLORS[f.p.n]; l.append(i, el('b', '', f.p.name), document.createTextNode(' ' + f.say)); return l; })); }; setInterval(() => { if (feedAt.length) feed(); }, 1000);
-  function invite() { $('tcode').textContent = room.code; if (party) { $('qr').hidden = true; $('howh').textContent = tx('joinPhones'); $('howor').textContent = tx('partyStarts'); return; }
+  function invite() { $('tcode').textContent = room.code;
     const u = location.origin + '/traffic/?r=' + room.code, q = qrcode(0, 'M'); q.addData(u); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); $('howor').textContent = tx('orGo', { site: location.host + '/traffic', code: room.code }); }
 
   // ---- buttons, made for a remote: arrows to move, OK to press
@@ -49,7 +47,7 @@ export function start(makeNet, cfg = {}) {
     B.go.textContent = res ? tx('nextRound') : tx('start'); B.go.className = 'go'; B.go.disabled = !room.p.length; B.secs.textContent = length(o.secs); B.level.textContent = tx('trafficX', { l: tx('traffic_' + o.level) }); B.bots.textContent = tx('botsTV', { n: o.bots }); B.heli.textContent = tx(want ? 'heliOn' : 'heliOff'); const f = who(follow); B.follow.textContent = f ? tx('camOf', { n: f.name }) : tx('camAuto'); B.full.textContent = tx('fullScreen'); for (const k of ['go', 'secs', 'level', 'bots']) B[k].hidden = run; B.follow.hidden = !run; B.full.hidden = tv || !document.documentElement.requestFullscreen;
     kids($('who'), room.p.length ? room.p.map(p => { const l = el('li'), i = el('i'); i.style.background = COLORS[p.n]; l.append(i, el('b', '', p.name), el('span', '', carName(CARS[p.car]) + (p.bot ? (lang === 'ar' ? '، ' : ', ') + tx('computer') : ''))); return l; }) : [el('li', 'none', tx('waitFirst'))]);
     if (res && room.res) { $('tt').textContent = room.res.length ? tx('xWins', { n: room.res[0].name }) : tx('roundOver'); board(room.res.map(r => ({ ...r, wins: (who(r.n) || {}).wins }))); $('tclock').textContent = tx('roundN', { n: room.round }); $('cap').hidden = true; } else $('tt').textContent = tx('leaderboard');
-    // who sits out this round (a party of more than eight takes turns)
+    // who sits out this round (more than eight people take turns)
     const sit = run ? room.p.filter(p => !p.bot && p.g < 0).map(p => p.name) : []; $('sit').textContent = sit.length ? tx('sitOut', { names: sit.join(lang === 'ar' ? '، ' : ', ') }) : ''; if (room.phase === 'lobby') $('tclock').textContent = '';
   }
   function board(L) { kids($('tl'), L.map((p, i) => { const l = el('li'), d = el('i'); d.style.background = COLORS[p.n]; d.style.color = COLORS[p.n] === '#f4b400' ? '#15130f' : '#fff'; d.textContent = i + 1; const s = el('span', '', nf(p.score)), m = el('small', p.spin ? 'bad' : ''); m.textContent = p.best !== undefined ? (p.wins ? (p.wins > 1 ? tx('winN', { n: p.wins }) : tx('win1')) : '') : p.spin ? tx('crashTag') : p.pend > 20 ? `x${p.mult.toFixed(1).replace('.0', '')}  ${nf(p.pend * p.mult)}` : ''; l.append(d, el('b', '', p.name), s, m); return l; })); }

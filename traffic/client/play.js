@@ -21,9 +21,9 @@ const HTML = () => `
 <section id="join" class="panel"><div class="in">
   <h1>${tx('title')}</h1>
   <form id="jf"><label for="name">${tx('yourName')}</label><input id="name" maxlength="12" autocomplete="nickname" enterkeyhint="done" spellcheck="false">
-  <label for="code">${tx('roomNum')}</label><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="${tx('onTV')}">
+  <label for="code">${tx('roomNum')}</label><input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${tx('onTV')}">
   <p id="err" role="alert" hidden></p>
-  <button class="go" id="jgo">${tx('joinRoom')}</button></form><button class="alt" id="make" hidden>${tx('makeRoom')}</button>
+  <button class="go" id="jgo">${tx('joinRoom')}</button></form><button class="alt" id="make">${tx('makeRoom')}</button><a class="alt" id="astv" href="/traffic/tv.html">${tx('asTV')}</a>
 </div></section>
 <section id="room" class="panel" hidden><div class="in">
   <div class="head"><div><span>${tx('room')}</span><b id="rcode"></b></div><button id="snd" class="sm"></button></div>
@@ -31,7 +31,7 @@ const HTML = () => `
   <h2>${tx('yourCar')}</h2><div id="cars" role="radiogroup" aria-label="${tx('yourCar')}"></div>
   <h2 id="ph"></h2><ul id="people"></ul>
   <div id="sets"><h2>${tx('roundH')}</h2><div class="pick" id="psecs"></div><div class="pick" id="plevel"></div><div class="step"><span id="btext"></span><button class="sm" id="bless" aria-label="${tx('fewerBots')}">−</button><button class="sm" id="bmore" aria-label="${tx('moreBots')}">+</button></div></div>
-  <p id="tip"></p></div><div class="dock"><button class="go" id="start">${tx('start')}</button><p id="wait" hidden></p><button class="alt" id="toparty" hidden>${tx('backParty')}</button></div></section>
+  <p id="tip"></p></div><div class="dock"><button class="go" id="start">${tx('start')}</button><p id="wait" hidden></p></div></section>
 <div id="watch" hidden><b id="wtitle"></b><span id="wsub"></span></div>
 <div id="lost" hidden>${tx('lost')}</div>`;
 
@@ -40,26 +40,23 @@ export function start(makeNet, cfg = {}) {
   const fine = matchMedia('(pointer:fine)').matches, sc = new Scene($('view'), { q: fine && innerWidth > 900 ? 1 : 0, far: fine ? 760 : 560 });
   let net = null, room = null, me = null, my = -1, mates = new Mates(), tr = null, trKey = '', phase = 'join', soundOn = store.get('sound', true), up = false, sentAt = 0, ended = 0, shake = 0, kept = 0, lastCount = '';
   let car = store.get('car', 'dhib'); if (!CARS[car]) car = 'dhib'; let key = store.get('key', ''); if (!key) { key = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); store.set('key', key); }
-  const QS = new URLSearchParams(location.search), party = cfg.party || QS.get('embed') === '1', uid = (QS.get('uid') || '').slice(0, 40);
-  let code = (QS.get('r') || '').replace(/[^A-Za-z]/g, '').slice(0, 4).toUpperCase(); $('name').value = (QS.get('name') || '').slice(0, 12) || store.get('name', ''); $('code').value = code; if (code) $('jgo').textContent = tx('joinRoomN', { c: code });
-  if (party) document.body.classList.add('party');
+  let code = (new URLSearchParams(location.search).get('r') || '').replace(/\D/g, '').slice(0, 4); $('name').value = store.get('name', ''); $('code').value = code; if (code) $('jgo').textContent = tx('joinRoomN', { c: code });
 
   // ---- joining
   const fail = w => { $('err').textContent = { none: tx('noRoom'), full: tx('full'), busy: tx('busy'), elsewhere: tx('elsewhere'), name: tx('typeName'), code: tx('typeCode') }[w] || tx('cantJoin'); show('err', true); };
   function enter(c) {
-    const name = $('name').value.trim(); if (!name) { fail('name'); $('name').focus(); return; } if (c.length !== 4) { fail('code'); $('code').focus(); return; } show('err', false); store.set('name', name); snd.wake(soundOn); code = c; let again = 0;
-    if (document.activeElement) document.activeElement.blur(); if (net) net.close(); $('jgo').disabled = true; net = makeNet(() => ({ t: 'hi', role: 'play', room: code, name, car, key, uid, again }), m => { if (m.t === 'you') again = 1; hear(m); });
+    const name = $('name').value.trim(); if (!name) { fail('name'); $('name').focus(); return; } if (c !== '' && c.length !== 4) { fail('code'); $('code').focus(); return; } show('err', false); store.set('name', name); snd.wake(soundOn); code = c; let again = 0;
+    if (document.activeElement) document.activeElement.blur(); if (net) net.close(); $('jgo').disabled = $('make').disabled = true; net = makeNet(() => ({ t: 'hi', role: 'play', room: code, name, car, key, again }), m => { if (m.t === 'you') again = 1; hear(m); });
   }
-  $('jf').onsubmit = e => { e.preventDefault(); enter($('code').value.replace(/[^A-Za-z]/g, '').toUpperCase()); };
-  let retry = 0;
-  function leave(w) { if (party && (w === 'none' || w === 'busy') && code) { clearTimeout(retry); $('err').textContent = tx('waitTV'); show('err', true); retry = setTimeout(() => { if (net) net.send({ t: 'hi', role: 'play', room: code, name: $('name').value.trim(), car, key, uid, again: 1 }); }, 1500); return; } if (net) net.close(); net = null; phase = 'join'; room = me = null; show('room', false); show('hud', false); show('lost', false); show('join', true); $('jgo').disabled = false; if (w) fail(w); }
+  $('jf').onsubmit = e => { e.preventDefault(); enter($('code').value.replace(/\D/g, '')); }; $('make').onclick = () => enter('');
+  function leave(w) { if (net) net.close(); net = null; phase = 'join'; room = me = null; show('room', false); show('hud', false); show('lost', false); show('join', true); $('jgo').disabled = $('make').disabled = false; if (w) fail(w); }
   const T = () => room && room.t0 ? (net.now() - room.t0) / 1000 : 0;
 
   function hear(m) {
     if (m.t === 'up') { up = true; show('lost', false); } else if (m.t === 'down') { up = false; show('lost', phase !== 'join'); if (phase === 'join') { $('err').textContent = tx('waitServer'); show('err', true); } }
     else if (m.t === 'no') leave(m.why); else if (m.t === 'bye') leave(m.why);
     else if (m.t === 'you') { my = m.n; kept = m.score; }
-    else if (m.t === 'room') { const was = room && room.round; room = m; code = m.code; if (cfg.url !== 0 && !party) try { history.replaceState(null, '', '?r=' + code); } catch (e) { } show('err', false);
+    else if (m.t === 'room') { const was = room && room.round; room = m; code = m.code; if (cfg.url !== 0) try { history.replaceState(null, '', '?r=' + code); } catch (e) { } show('err', false);
       // drivers this round drive; the rest watch until it ends
       if (m.phase === 'run') { if (slot(my) >= 0) { if (phase !== 'run' || was !== m.round) begin(); } else if (phase !== 'watch' || was !== m.round) watch(); } else if ((phase === 'run' || phase === 'watch') && m.phase === 'results' || phase !== 'room') finish(); paint(); }
     else if (m.t === 'w') { const t = T(); mates.take(m.p.filter(a => a[0] !== my), t); }
@@ -85,17 +82,17 @@ export function start(makeNet, cfg = {}) {
   const mark = () => { for (const b of $('cars').children) { const on = b.dataset.id === car; b.setAttribute('aria-checked', on); b.classList.toggle('on', on); } }; mark();
   const picks = (id, list, name) => $(id).append(...list.map(([v, n]) => { const b = el('button', '', n); b.dataset.v = v; b.onclick = () => net.send({ t: 'set', [name]: v }); return b; }));
   picks('psecs', SECS.map(s => [s, length(s)]), 'secs'); picks('plevel', LEVELS.map((l, i) => [i, tx('trafficX', { l: tx('traffic_' + i) })]), 'level'); $('bless').onclick = () => net.send({ t: 'set', bots: Math.max(0, room.opt.bots - 1) }); $('bmore').onclick = () => net.send({ t: 'set', bots: Math.min(5, room.opt.bots + 1) });
-  $('start').onclick = () => { snd.wake(soundOn); net.send({ t: 'go' }); const d = document.documentElement; if (!fine && d.requestFullscreen && !cfg.noFull && !party) d.requestFullscreen().catch(() => { }); };
+  $('start').onclick = () => { snd.wake(soundOn); net.send({ t: 'go' }); const d = document.documentElement; if (!fine && d.requestFullscreen && !cfg.noFull) d.requestFullscreen().catch(() => { }); };
   const sbtn = () => { $('snd').textContent = tx(soundOn ? 'soundOn' : 'soundOff'); };
-  $('toparty').onclick = () => { try { parent.postMessage({ rushTraffic: 'lobby' }, location.origin); } catch (e) { } }; $('snd').onclick = () => { soundOn = !soundOn; store.set('sound', soundOn); snd.wake(soundOn); sbtn(); }; sbtn();
+  $('snd').onclick = () => { soundOn = !soundOn; store.set('sound', soundOn); snd.wake(soundOn); sbtn(); }; sbtn();
   function paint() {
     if (!room || phase === 'run' || phase === 'watch') return; const boss = room.host === my, o = room.opt; $('rcode').textContent = room.code; const p = who(my); if (p && p.car !== car) { car = p.car; mark(); }
     const ln = n => n === 1 ? tx('win1') : tx('winN', { n });
     show('res', !!room.res); if (room.res) { const i = room.res.findIndex(r => r.n === my); $('rtitle').textContent = i === 0 && room.res.length > 1 ? tx('youWon') : room.res.length ? tx('xWon', { n: room.res[0].name }) : tx('roundOver'); if (room.res.length === 1 && i === 0) $('rtitle').textContent = tx('yourScore'); $('rlist').replaceChildren(...room.res.map(r => { const l = el('li', r.n === my ? 'me' : ''), d = el('i'); d.style.background = COLORS[r.n]; l.append(d, el('b', '', r.name), el('small', '', r.best ? tx('bestCombo', { v: nf(r.best) }) : ''), el('span', '', nf(r.score))); return l; })); }
     $('ph').textContent = room.p.length === 1 ? tx('justYou') : tx('inRoom', { n: room.p.length }); $('people').replaceChildren(...room.p.map(q => { const l = el('li', q.on ? '' : 'off'), d = el('i'); d.style.background = COLORS[q.n]; l.append(d, el('b', '', q.name), el('small', '', [carName(CARS[q.car]), q.bot ? tx('computer') : q.on ? '' : tx('away'), q.wins ? ln(q.wins) : ''].filter(Boolean).join(lang === 'ar' ? '، ' : ', '))); return l; }));
-    show('sets', boss); show('start', boss); show('wait', !boss); show('toparty', party && boss); for (const [id, v] of [['psecs', o.secs], ['plevel', o.level]]) for (const b of $(id).children) { b.classList.toggle('on', +b.dataset.v === v); b.setAttribute('aria-pressed', +b.dataset.v === v); }
+    show('sets', boss); show('start', boss); show('wait', !boss); for (const [id, v] of [['psecs', o.secs], ['plevel', o.level]]) for (const b of $(id).children) { b.classList.toggle('on', +b.dataset.v === v); b.setAttribute('aria-pressed', +b.dataset.v === v); }
     $('btext').textContent = o.bots ? (o.bots > 1 ? tx('botsN', { n: o.bots }) : tx('bots1')) : tx('bots0'); $('start').textContent = room.res ? tx('nextRound') : tx('start'); const h = who(room.host); $('wait').textContent = tx('hostStarts', { h: h ? h.name : tx('theHost'), len: length(o.secs), lvl: tx('traffic_' + o.level) });
-    $('tip').textContent = cfg.tip || (party ? tx('tipParty') : room.hubs ? tx('tvOn') : '');
+    $('tip').textContent = cfg.tip || (room.hubs ? tx('tvOn') : tx('tipTV', { url: location.host + '/traffic/tv.html?r=' + room.code }));
   }
 
 
@@ -152,7 +149,6 @@ export function start(makeNet, cfg = {}) {
     } else { cd += dt * 30; if (!tr) tr = new Traffic(7, 1); sc.at = cd; sc.traffic(tr, cd / 60, cd); sc.players([], dt, 0); snd.engine(0, 0); roadAt(cd, -3, O); a.set(O.x, O.y + 9, O.z); roadAt(cd + 40, 0, Q); b.set(Q.x, Q.y + 1, Q.z); sc.look(a, b, 60); sc.draw(cd); }
   }
   document.fonts.ready.then(() => requestAnimationFrame(frame)); if (cfg.auto) { $('name').value = $('name').value || cfg.auto; enter(''); }
-  // in a party the phone joins straight away, as the name it has in the party
-  if (party && code && $('name').value.trim()) enter(code);
+
   return { get me() { return me; }, get room() { return room; }, sc, hold, get t() { return T(); }, get tr() { return tr; }, get net() { return net; } };
 }

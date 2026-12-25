@@ -1,16 +1,16 @@
 # Traffic Rush (سباق الزحمة)
 
-A highway race between the traffic, played in party mode on the website (not in Discord calls yet). Everyone drives on
-their phone; the big screen shows the leaderboard, a live map and a helicopter view. Up to 8 cars race at once and up
-to 16 people can be in a race room: a bigger party takes turns (who sat out drives first next round).
+A highway race between the traffic, on its own page at rushgames.cc/traffic (not linked from the home page). Open
+rushgames.cc/traffic/tv.html on the TV: it makes a room with a 4-digit code and shows a QR code; phones scan it or type
+the code. Everyone drives on their phone; the big screen shows the leaderboard, a live map and a helicopter view. Up to
+8 cars race at once and up to 16 people can be in a room: more than eight take turns (who sat out drives first next
+round). A phone can also make a room by itself (no TV needed).
 
 - `shared/` the game: road, traffic (worked out by every device from a seed, with a clear path always laid first),
   cars and steering, rooms and rounds, computer drivers. ES modules, used by the server and the pages.
 - `client/` the pages: `play.js` (phone), `hub.js` (big screen), `heli.js` (helicopter view), `i18n.js` (English and Arabic).
-- `../traffic-server.js` runs the rooms inside the game server, on `/traffic/ws`. A room exists only for a live party
-  and is named by its code; the party's host runs the rounds.
-- `../site/party/index.html` opens the pages in frames: the big screen's page on the TV, the driving page over each
-  phone's party page (search for "Traffic Rush").
+- `../traffic-server.js` runs the rooms inside the game server, on `/traffic/ws`. Rooms live in memory only; after a
+  restart the pages ask for the same code again. Whoever joined first runs the rounds.
 
 ## Changing it
 1. Edit `client/` or `shared/`.

@@ -56,11 +56,7 @@ html.party,html.party body,:root.party[data-theme] body{background:var(--pv)!imp
 .pbtn{appearance:none;border:0;border-radius:999px;padding:0 28px;min-height:56px;font-weight:800;font-size:20px;cursor:pointer;color:var(--yel-ink);background:var(--yel);
   box-shadow:0 6px 0 var(--yel2);transition:transform .08s,box-shadow .08s;display:inline-flex;align-items:center;justify-content:center;gap:10px}
 .pbtn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--yel2)}
-/* Traffic Rush: the race's pages in a frame over everything */
-.tfwrap{position:fixed;inset:0;background:#0a6b47;z-index:20}.tfframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-.tfback{position:absolute;top:calc(min(1vw,1.786vh) * 9.3 + 10px);inset-inline-end:14px;z-index:2;min-height:40px;font-size:15px;opacity:.88}
-.tfphone{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:#0a6b47}
-html.tf-on,html.tf-on body{overflow:hidden;overscroll-behavior:none}
+
 /* Backwards Rush */
 .bwspk{font-size:clamp(70px,10vw,140px);line-height:1}.bwspk.on{animation:bwpulse .5s ease-in-out infinite alternate}
 @keyframes bwpulse{to{transform:scale(1.14)}}
@@ -404,7 +400,6 @@ en:{title:"Party mode",hostQ:"Got a TV or laptop?",tagline:"One big screen, ever
   imClueRound:"Clue {r}",imYourTurn:"Your turn: one word",imCluePh:"Your clue",imSendClue:"Send",imClueIn:"Your clue:",imNoWord:"Don't say the word itself!",imDup:"Someone already said that.",imBadClue:"One or two words, nothing rude.",
   imPickImp:"Who's the imposter?",imYouCaught:"You were caught! Guess the word:",imYouGot:"You got away! +{p}",imYouStole:"You guessed it! +{p}",imYouLost:"Caught…",imYouWere:"You were the imposter",imCrewWon:"You caught the imposter! +{p}",imCrewMissed:"The imposter fooled you",imSkip:"no clue",
   bwHelp:"One player says a secret word into their phone, hears it backwards and copies that sound. The game flips their copy back round and plays it on repeat; everyone else guesses the word. Phones need the microphone.",
-  traffic:"Traffic Rush",tfHelp:"A highway race between the traffic: everyone drives on their phone, and this screen shows the leaderboard, the map and a helicopter view. Up to 8 cars race at once; a bigger party takes turns. The host picks the round on their phone.",tfStarting:"The race is opening on everyone's phone…",
   backwards:"Backwards Rush",bwRules:"Guess the word: +100, plus up to +100 for speed. The speaker gets +50 for everyone who guesses it.",bwNeed2:"Backwards Rush needs at least 2 players.",bwTurnN:"Turn {i} of {n}",bwTurnOf:"{n}'s turn",
   bwPractising:"Recording the word backwards on their phone 🎧",bwGetReady:"Everyone else: get ready to guess!",bwComing:"Here it comes…",bwWhat:"What is {n} saying? Type it on your phone",bwGotN:"{n} of {m} got it",bwWas:"The word was",
   bwPlayWord:"▶ The word",bwPlayBack:"▶ Backwards",bwPlayTry:"▶ {n}'s try, flipped",bwGotBy:"Got it: {names}",bwNobody:"Nobody got it",bwSpeakerPts:"{n} gets +{p}",bwSkipped:"{n}'s turn was skipped",bwNoClip:"Couldn't play the clip",bwSound:"🔊 Click anywhere on this screen to turn the sound on",
@@ -454,7 +449,6 @@ ar:{title:"وضع الحفلة",hostQ:"عندك تلفزيون أو لابتوب
   imClueRound:"التلميح {r}",imYourTurn:"دورك: كلمة وحدة",imCluePh:"تلميحك",imSendClue:"أرسل",imClueIn:"تلميحك:",imNoWord:"لا تقول الكلمة نفسها!",imDup:"أحد قالها قبلك.",imBadClue:"كلمة أو كلمتين، وبدون كلام بذيء.",
   imPickImp:"مين مو منّا؟",imYouCaught:"انكشفت! خمّن الكلمة:",imYouGot:"نجوت! +{p}",imYouStole:"خمّنتها! +{p}",imYouLost:"انكشفت…",imYouWere:"كنت أنت اللي مو منّا",imCrewWon:"كشفتوه! +{p}",imCrewMissed:"اللي مو منّا ضحك عليكم",imSkip:"ما قال شيء",
   bwHelp:"واحد يسجّل كلمة سرية بصوته، يسمعها بالمقلوب ويقلّد الصوت. اللعبة تقلب تقليده وتعيده مرة ورا مرة، والباقي يخمّنون الكلمة. الجوالات تحتاج المايك.",
-  traffic:"سباق الزحمة",tfHelp:"سباق على الخط السريع بين الزحمة: الكل يسوق من جواله، وهذي الشاشة تعرض الترتيب والخريطة ومنظر الهليكوبتر. يتسابق لين ٨ سيارات مع بعض، والحفلة الأكبر تتناوب. المضيف يختار الجولة من جواله.",tfStarting:"السباق يفتح في جوال كل واحد…",
   backwards:"بالمقلوب",bwRules:"خمّن الكلمة: +100، وزيادة لين +100 على السرعة. اللي يتكلم ياخذ +50 عن كل واحد يعرفها.",bwNeed2:"بالمقلوب تحتاج لاعبين اثنين على الأقل.",bwTurnN:"الدور {i} من {n}",bwTurnOf:"دور {n}",
   bwPractising:"يسجّل الكلمة بالمقلوب في جواله 🎧",bwGetReady:"الباقي: استعدّوا تخمّنون!",bwComing:"جاية…",bwWhat:"وش يقول {n}؟ اكتبوها في جوالاتكم",bwGotN:"عرفها {n} من {m}",bwWas:"الكلمة كانت",
   bwPlayWord:"▶ الكلمة",bwPlayBack:"▶ بالمقلوب",bwPlayTry:"▶ تقليد {n} مقلوب",bwGotBy:"عرفوها: {names}",bwNobody:"ما أحد عرفها",bwSpeakerPts:"{n} ياخذ +{p}",bwSkipped:"انتخطى دور {n}",bwNoClip:"ما قدرنا نشغّل التسجيل",bwSound:"🔊 اضغط أي مكان في هذه الشاشة عشان يشتغل الصوت",
@@ -520,7 +514,7 @@ const bwTimeName=v=>v?t("secsN",{n:v/1000}):t("bwNoLimit");
 const saveBw=()=>{try{localStorage.setItem("rush-party-bw-set",JSON.stringify({bt:tvGame.bt,bp:tvGame.bp,bs:tvGame.bs}))}catch(e){}};
 const saveIm=()=>{try{localStorage.setItem("rush-party-im",JSON.stringify({i2:tvGame.i2,ia:tvGame.ia,is:tvGame.is,in:tvGame.in}))}catch(e){}};
 // the games a party can play (Backwards Rush records sound, so not in a Discord call yet), and the ones played on this page
-const GAMES=CALL?["harf","trivia","hangman","bluff","imposter"]:["harf","trivia","hangman","bluff","imposter","backwards","traffic"];
+const GAMES=CALL?["harf","trivia","hangman","bluff","imposter"]:["harf","trivia","hangman","bluff","imposter","backwards"];
 const ONPAGE=["trivia","hangman","bluff","imposter","backwards"];
 let seen=new Map();     // peer -> {x,y,lx,mt,mi,ji,dir,walkUntil,jumpAt}
 let me=null;try{me=JSON.parse(localStorage.getItem("hr-me")||"null")}catch(e){}
@@ -529,11 +523,9 @@ me.color=R.safeColor(me.color);
 function saveMe(){try{localStorage.setItem("hr-me",JSON.stringify(me))}catch(e){}if(Rush.saveProfile)Rush.saveProfile()}
 
 function draw(){
-  if(role==="tv"&&tvMode==="traffic"&&$("#tfFrame"))return; // the race keeps running in its frame
   view.textContent="";
   if(role==="watch"&&tvMode==="harf")return drawWatchHarf();
-  if(role==="tv"&&tvMode==="traffic")return drawTraffic();
-  if(role==="tv"||role==="watch")return tvMode==="harf"?drawHarf():tvMode==="lobby"||tvMode==="traffic"?drawTv():drawGame();
+  if(role==="tv"||role==="watch")return tvMode==="harf"?drawHarf():tvMode==="lobby"?drawTv():drawGame();
   if(role==="phone")return drawPhone();
   drawLanding();
 }
@@ -620,7 +612,6 @@ function doCmd(c){
     if(k==="next")gameNext();else if(k==="lobby")backToLobby();else if(k==="set"){setAll();pushTv()}
     return;
   }
-  if(tvMode==="traffic"){if(k==="lobby")backToLobby();return}
   if(tvMode!=="harf"||!hs)return;
   // next round; while results are still waiting on a slow phone, show them now
   if(k==="next"){if(hfView==="check"){hs.st="ended";hApi.presence(hfPresence());hfView="results";draw()}else hfNext()}
@@ -671,7 +662,6 @@ function drawTv(){
     b.onclick=()=>{tvGame.ch=v;try{localStorage.setItem("rush-party-chat",String(v))}catch(e){}pApi&&pApi.presence(tvPresence());draw()};cs.append(b)});
   const go=el("button","pbtn pink go",t("start"));go.type="button";go.id="tvGo";go.onclick=tvStart;
   bar.append(g1,g2);if(tvGame.g==="harf")bar.append(g3,g4);if(tvGame.g==="bluff"){const gb=el("div","grp");gb.append(el("span","lbl2",t("bluff")),el("p","tvhelp",t("blHelp")));bar.append(gb)}
-  if(tvGame.g==="traffic"){const gb=el("div","grp");gb.append(el("span","lbl2",t("traffic")),el("p","tvhelp",t("tfHelp")));bar.append(gb)}
   if(tvGame.g==="backwards"){const seg=(label,key,opts)=>{const g=el("div","grp"),sg=el("div","seg2");g.append(el("span","lbl2",label),sg);
       opts.forEach(([v,l])=>{const b=el("button",null,l);b.type="button";b.setAttribute("aria-pressed",String(tvGame[key]===v));b.onclick=()=>{tvGame[key]=v;saveBw();pushTv();draw()};sg.append(b)});return g};
     bar.append(seg(t("bwRecTime"),"bp",R.BACKWARDS.PREP_OPTS.map(v=>[v,bwTimeName(v)])),seg(t("bwGuessTime"),"bt",R.BACKWARDS.LISTEN_OPTS.map(v=>[v,bwTimeName(v)])),seg(t("bwSoundFrom"),"bs",[[0,t("bwSndTv")],[1,t("bwSndAll")]]));
@@ -821,10 +811,8 @@ function phoneFollow(){
     setTimeout(()=>{location.href=(lang==="ar"?"/ar":"")+"/harf/#room="+code},400);
     return;
   }
-  tfPhone(P.st==="game"&&P.gm&&typeof P.gm==="object"&&P.gm.k==="tf");
   const game=P.st==="game"&&P.gm&&typeof P.gm==="object"&&(P.gm.k==="tr"||P.gm.k==="hm"||P.gm.k==="bl"||P.gm.k==="im"||P.gm.k==="bw"),pg=$("#phGame"),pc=$("#phCard");
   if(pg&&pc&&pg.hidden===!!game){pg.hidden=!game;pc.hidden=!!game;phKey=""}
-  if(P.gm&&P.gm.k==="tf"&&P.st==="game"){if(st)st.textContent=t("traffic");return}
   if(game){if(st)st.textContent=t(P.gm.k==="tr"?"trivia":P.gm.k==="hm"?"hangman":P.gm.k==="im"?"imposter":P.gm.k==="bw"?"backwards":"bluff");drawPhGame();return}
   if(st)st.textContent=t("inLobby");
 }
@@ -1070,7 +1058,7 @@ function hmTick(){
   if(ch){pushTv();gKey=""}
 }
 const hmGm=()=>hg?{k:"hm",r:hg.r,ph:hg.ph,at:hg.at,end:hg.end,lg:hg.lg,c:hg.c,w:hg.w,cl:hg.cl,m:hg.m}:{k:"hm",ph:"load"};
-const gameGm=()=>tvMode==="traffic"?{k:"tf"}:tvMode==="trivia"?trGm():tvMode==="hangman"?hmGm():tvMode==="bluff"?blGm():tvMode==="imposter"?imGm():tvMode==="backwards"?bwGm():null;
+const gameGm=()=>tvMode==="trivia"?trGm():tvMode==="hangman"?hmGm():tvMode==="bluff"?blGm():tvMode==="imposter"?imGm():tvMode==="backwards"?bwGm():null;
 // this round's points per player, sent with each answer reveal and the results
 const gameRp=()=>{const ph=tvMode==="backwards"?bw&&bw.ph:tvMode==="trivia"?tg&&tg.ph:tvMode==="bluff"?bg&&bg.ph:tvMode==="imposter"?im&&im.ph:hg&&hg.ph;if(ph!=="res"&&ph!=="rev"&&ph!=="show")return null;const o={};for(const id of Object.keys(gRound))o[id]=gRound[id].reduce((a,b)=>a+(b||0),0);return o};
 setInterval(()=>{if(role==="watch"){if(tvMode!=="lobby"&&tvMode!=="harf")drawGameLive();return}
@@ -1940,36 +1928,6 @@ function drawBwStudio(box,card){
   if(card.msg){const m=el("p","pmsg",card.msg);m.setAttribute("aria-live","polite");box.append(m)}
 }
 
-/* ---------- Traffic Rush (سباق الزحمة): website parties only, not in a Discord call ----------
-   A 3D highway race run by the game server (traffic-server.js), with its own pages in site/traffic/. This screen shows
-   the race's big-screen page in a frame and each phone shows the driving page in a frame over the party page, so the
-   party carries on underneath: the phones keep their party connection, and the host's "Back to party games" (on
-   their phone between rounds, or the button on this screen) brings everyone back to the lobby. The race's room is
-   named by this party's code; phones join it as their party name, and the party's host runs the rounds. */
-const tfQ=o=>Object.entries(o).map(([k,v])=>k+"="+encodeURIComponent(v)).join("&");
-let tfHostSent="";
-function drawTraffic(){
-  const w=el("section","tfwrap"),fr=el("iframe","tfframe");fr.id="tfFrame";fr.title=t("traffic");fr.allow="fullscreen; screen-wake-lock; autoplay; gamepad";
-  fr.src="/traffic/tv.html?"+tfQ({embed:1,r:code,lang,host:cap||""});tfHostSent=cap||"";
-  const back=el("button","pbtn ghost tfback",t("lobby"));back.type="button";back.onclick=backToLobby;
-  w.append(fr,back);view.append(w);
-}
-function tfHost(){
-  if(tvMode!=="traffic"||(cap||"")===tfHostSent)return;const fr=$("#tfFrame");if(!fr||!fr.contentWindow)return;
-  tfHostSent=cap||"";try{fr.contentWindow.postMessage({rushTrafficHost:tfHostSent},location.origin)}catch(e){}
-}
-function tfPhone(on){
-  let fr=$("#tfPhone");
-  if(!on){if(fr)fr.remove();document.documentElement.classList.remove("tf-on");return}
-  if(fr)return;
-  fr=el("iframe","tfphone");fr.id="tfPhone";fr.title=t("traffic");fr.allow="fullscreen; screen-wake-lock; autoplay; gamepad; accelerometer; gyroscope";
-  fr.src="/traffic/?"+tfQ({embed:1,r:code,name:me.nick||"",uid:Rush.uid,lang});
-  document.body.append(fr);document.documentElement.classList.add("tf-on");
-}
-// the race's "Back to party games" button (shown to the host between rounds) asks this page to send the party back
-addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.data.rushTraffic!=="lobby")return;
-  if(role==="phone"){const tv=tvPeer();if(tv&&tv.presence.cap===Rush.uid)hostCmd({k:"lobby"})}else if(role==="tv"&&tvMode==="traffic")backToLobby()});
-
 /* ---------- start a game from the TV ---------- */
 function tvStart(){
   if(!players().length)return;
@@ -1977,7 +1935,6 @@ function tvStart(){
   if(tvGame.g==="hangman"){tvErr="";tvMode="hangman";pushTv();draw();hmEnter();return}
   if(tvGame.g==="bluff"){tvErr="";tvMode="bluff";pushTv();blEnter();return}
   if(tvGame.g==="backwards"){if(players().length<2){tvErr=t("bwNeed2");draw();return}tvErr="";tvMode="backwards";pushTv();bwEnter();return}
-  if(tvGame.g==="traffic"){tvErr="";tvMode="traffic";pushTv();draw();return}
   if(tvGame.g==="imposter"){if(players().length<3){tvErr=t("imNeed3");draw();return}tvErr="";tvMode="imposter";pushTv();imEnter();return}
   roomCount++;tvMode="harf";pApi.presence(tvPresence());
   hfEnter();
@@ -2260,7 +2217,7 @@ async function bootScreen(c){
   const stamp=Date.now()+Math.random();
   try{await Rush.ready;pApi=await Rush.room.join("pt-"+c.toLowerCase(),{w:1});mApi=await Rush.room.join("pw-"+c.toLowerCase(),{wj:stamp})}
   catch(e){tvErr=t("noParty");draw();return}
-  pUnsub.push(pApi.onPeers(()=>{track();if(role==="tv"){ensureCap();runCmds(players());pzScan();tfHost()}if(tvMode==="lobby")drawStage()}));
+  pUnsub.push(pApi.onPeers(()=>{track();if(role==="tv"){ensureCap();runCmds(players());pzScan()}if(tvMode==="lobby")drawStage()}));
   pUnsub.push(pApi.onConnection(v=>{connected=v}));
   pUnsub.push(mApi.onPeers(()=>{if(role!=="watch")return;const tv=mApi.peers().find(p=>!p.sameTab&&p.presence&&p.presence.tvs===1&&p.presence.s);if(tv)mirrorApply(tv.presence.s)}));
   setInterval(electTick,400);setInterval(mirrorTick,250);

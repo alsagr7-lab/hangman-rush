@@ -138,9 +138,7 @@ const server = http.createServer(async (req, res) => {
       }
       // the font files never change (a new version gets a new name), so browsers keep them for a year
       const cache = decoded.startsWith("/fonts/") ? "public, max-age=31536000, immutable" : "no-cache";
-      // Traffic Rush's pages open inside the party page, so they may be framed by this site (and only by it)
-      const frame = decoded.startsWith("/traffic/") ? { "Content-Security-Policy": "frame-ancestors 'self'", "X-Frame-Options": "SAMEORIGIN" } : {};
-      res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream", "Cache-Control": cache, ...SECURE, ...frame });
+      res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream", "Cache-Control": cache, ...SECURE });
       res.end(buf);
     });
   } catch (e) {
@@ -224,9 +222,7 @@ server.on("upgrade", (req, socket, head) => {
   else if (p === "/traffic/ws") traffic.handleUpgrade(req, socket, head);
   else { try { socket.end("HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n"); } catch {} socket.destroy(); }
 });
-// a party is live while its big screen is in the party's lobby room
-const partyLiveNow = code => { const r = rooms.get("pt-" + String(code).toLowerCase()); return !!r && [...r.values()].some(v => v.presence && v.presence.tv === 1); };
-traffic.attach(partyLiveNow, req => (viaDiscord(req) ? "discord" : limits.clientIp(req)));
+traffic.attach(req => (viaDiscord(req) ? "discord" : limits.clientIp(req)));
 wss.on("connection", (ws, req) => {
   const dc = viaDiscord(req), ip = dc ? "discord" : limits.clientIp(req);
   const n = (wsByIp.get(ip) || 0) + 1;

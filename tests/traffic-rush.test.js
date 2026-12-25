@@ -1,5 +1,6 @@
-// Traffic Rush (party): races only for a live party, the party's host runs them, a party of more than eight takes
-// turns, computer drivers fill in when asked, and the party rooms on /ws keep working next to /traffic/ws.
+// Traffic Rush (rushgames.cc/traffic): a room is made with a new 4-digit code and joined by it, whoever came first
+// runs the rounds, more than eight people take turns, computer drivers fill in when asked, and the rooms on /ws keep
+// working next to /traffic/ws.
 const { test, before, after } = require("node:test");
 const assert = require("node:assert");
 const WebSocket = require("ws");
@@ -19,36 +20,39 @@ async function open(path, hello) {
   if (hello) { o.say(hello); await wait(120); }
   return o;
 }
-// a party with its big screen connected (that is what makes it live)
-async function party(code) { return open("/ws", { t: "join", room: "pt-" + code.toLowerCase(), presence: { tv: 1 }, d: 1 }); }
+// a new room, made by a big screen (or a phone): its code comes back in the room message
+async function newRoom() { const tv = await open("/traffic/ws", { t: "hi", role: "hub", room: "" }); return { tv, code: tv.got.room.code }; }
 
-test("no race without a live party; the party rooms still work beside it", async () => {
-  const lost = await open("/traffic/ws", { t: "hi", role: "hub", room: "QQQQ" });
-  assert.strictEqual(lost.got.no && lost.got.no.why, "none");
-  const pt = await party("QQQQ");
-  assert.ok(pt.got.peers, "the party room answers on /ws");
-  lost.say({ t: "hi", role: "hub", room: "QQQQ" }); await wait(120);
-  assert.strictEqual(lost.got.room && lost.got.room.code, "QQQQ");
+test("a TV makes a room with a 4-digit code; a wrong code is refused; the rooms on /ws still work beside it", async () => {
+  const { tv, code } = await newRoom();
+  assert.match(code, /^\d{4}$/);
+  const wrong = await open("/traffic/ws", { t: "hi", role: "play", room: code === "9999" ? "9998" : "9999", name: "X", key: "kx" });
+  assert.strictEqual(wrong.got.no && wrong.got.no.why, "none");
+  const a = await open("/traffic/ws", { t: "hi", role: "play", room: code, name: "Ann", key: "ka" });
+  assert.strictEqual(a.got.room.code, code); assert.strictEqual(a.got.room.p.length, 1);
+  // after a server restart a page asks for its room again (again: 1) and gets it back
+  const back = await open("/traffic/ws", { t: "hi", role: "hub", room: "4321", again: 1 });
+  assert.strictEqual(back.got.room && back.got.room.code, "4321");
+  const pt = await open("/ws", { t: "join", room: "pt-abcd", presence: { tv: 1 }, d: 1 });
+  assert.ok(pt.got.peers, "a party room answers on /ws");
   const bad = new WebSocket(wsBase() + "/nowhere");
   await new Promise(r => { bad.once("error", r); bad.once("close", r); });
-  lost.w.close(); pt.w.close();
+  for (const c of [tv, wrong, a, back, pt]) c.w.close();
 });
 
-test("the party's host runs the race; ten people take turns, eight at a time", async () => {
-  const pt = await party("TURN"), tv = await open("/traffic/ws", { t: "hi", role: "hub", room: "TURN" });
+test("whoever came first runs the race; ten people take turns, eight at a time", async () => {
+  const { tv, code } = await newRoom();
   const P = [];
-  for (let i = 0; i < 10; i++) P.push(await open("/traffic/ws", { t: "hi", role: "play", room: "TURN", name: "P" + i, key: "key" + i, uid: "u" + i }));
+  for (let i = 0; i < 10; i++) P.push(await open("/traffic/ws", { t: "hi", role: "play", room: code, name: "P" + i, key: "key" + i }));
   await wait(150);
   assert.strictEqual(tv.got.room.p.length, 10);
-  // the big screen names the party's host (the 4th phone): they get the round's controls
-  tv.say({ t: "host", uid: "u3" }); await wait(120);
-  assert.strictEqual(tv.got.room.host, tv.got.room.p.find(p => p.uid === "u3").n);
-  P[0].say({ t: "set", secs: 45 }); await wait(100);
+  assert.strictEqual(tv.got.room.host, P[0].got.you.n);
+  P[3].say({ t: "set", secs: 45 }); await wait(100);
   assert.strictEqual(tv.got.room.opt.secs, 90, "only the host changes the round");
-  P[3].say({ t: "set", secs: 5, bots: 2 }); await wait(100);
+  P[0].say({ t: "set", secs: 5, bots: 2 }); await wait(100);
   assert.strictEqual(tv.got.room.opt.secs, 5);
   assert.strictEqual(tv.got.room.p.filter(p => p.bot).length, 0, "no computer drivers when people fill the grid");
-  P[3].say({ t: "go" }); await wait(150);
+  P[0].say({ t: "go" }); await wait(150);
   let r = tv.got.room; assert.strictEqual(r.phase, "run");
   const drive1 = r.p.filter(p => p.g >= 0), sit1 = r.p.filter(p => p.g < 0);
   assert.strictEqual(drive1.length, 8); assert.strictEqual(sit1.length, 2);
@@ -64,32 +68,32 @@ test("the party's host runs the race; ten people take turns, eight at a time", a
   await wait(4000 + 5000 + 1500); // the countdown, the round, the moment after
   assert.strictEqual(tv.got.room.phase, "results");
   assert.strictEqual(tv.got.room.res.length, 8, "the results list the drivers");
-  P[3].say({ t: "go" }); await wait(150);
+  P[0].say({ t: "go" }); await wait(150);
   r = tv.got.room; const drive2 = new Set(r.p.filter(p => p.g >= 0).map(p => p.n));
   for (const s of sit1) assert.ok(drive2.has(s.n), "who sat out drives next");
   assert.strictEqual(drive2.size, 8);
-  // the host leaves: someone else runs the round until they're back
-  P[3].w.close(); await wait(150);
-  assert.notStrictEqual(tv.got.room.host, P[3].got.you.n);
-  for (const p of P) p.w.close(); tv.w.close(); pt.w.close();
+  // the host leaves: the next one runs the rounds
+  P[0].w.close(); await wait(150);
+  assert.notStrictEqual(tv.got.room.host, P[0].got.you.n);
+  for (const p of P) p.w.close(); tv.w.close();
 });
 
 test("computer drivers fill in for a small party", async () => {
-  const pt = await party("BOTS"), a = await open("/traffic/ws", { t: "hi", role: "play", room: "BOTS", name: "Ann", key: "ka", uid: "ua" });
+  const a = await open("/traffic/ws", { t: "hi", role: "play", room: "", name: "Ann", key: "ka" });
   a.say({ t: "set", bots: 3, secs: 45 }); await wait(120);
   assert.strictEqual(a.got.room.p.filter(p => p.bot).length, 3);
   a.say({ t: "go" }); await wait(150);
   assert.strictEqual(a.got.room.p.filter(p => p.g >= 0).length, 4);
   await wait(4500); // the countdown, then the computer drivers move
   assert.ok(a.got.w && a.got.w.p.length >= 3, "the computer drivers' cars are sent");
-  a.w.close(); pt.w.close();
+  a.w.close();
 });
 
 test("a room holds sixteen people; names are cleaned", async () => {
-  const pt = await party("FULL"), P = [];
-  for (let i = 0; i < 16; i++) P.push(await open("/traffic/ws", { t: "hi", role: "play", room: "FULL", name: i ? "P" + i : "<b>Yousef</b>", key: "f" + i }));
-  const extra = await open("/traffic/ws", { t: "hi", role: "play", room: "FULL", name: "late", key: "f99" });
+  const { tv, code } = await newRoom(), P = [];
+  for (let i = 0; i < 16; i++) P.push(await open("/traffic/ws", { t: "hi", role: "play", room: code, name: i ? "P" + i : "<b>Yousef</b>", key: "f" + i }));
+  const extra = await open("/traffic/ws", { t: "hi", role: "play", room: code, name: "late", key: "f99" });
   assert.strictEqual(extra.got.no && extra.got.no.why, "full");
   assert.ok(!/[<>]/.test(P[15].got.room.p.find(p => p.n === 0).name));
-  for (const p of P) p.w.close(); extra.w.close(); pt.w.close();
+  for (const p of P) p.w.close(); extra.w.close(); tv.w.close();
 });
