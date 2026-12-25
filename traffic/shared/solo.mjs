@@ -63,3 +63,23 @@ export function replay({ mode, day, seed, car }, ins) {
   }
   const me = run.me; return { ok: run.over, why: run.over ? '' : 'unfinished', score: Math.round(me.score), best: me.best || 0, t: run.t, crashes: me.crashes || 0 };
 }
+
+// A run drawn out for watching: one sample every EVERY steps (30 a second) of where the car was and the numbers on
+// the screen, plus the moments things happened. Seeking is then just looking up a time.
+export const EVERY = 3, FIELDS = ['s', 'd', 'v', 'vd', 'steer', 'spin', 'ghost', 'brake', 'score', 'pend', 'mult', 'crashes'];
+export function trackOf(run, ins) {
+  const r = new Solo(run), me = r.me, F = FIELDS.length, out = [], ev = [];
+  const snap = () => { for (const f of FIELDS) out.push(f === 'brake' ? me.brake : f === 'crashes' ? me.crashes || 0 : f === 'score' ? me.score : me[f] || 0); };
+  snap();
+  for (let i = 0; i < ins.length && !r.over; i += 2) {
+    const inp = uncode(ins[i]);
+    for (let j = 0; j < ins[i + 1] && !r.over; j++) { r.step(inp); for (const [k, v] of me.ev) ev.push([r.t, k, v]); me.ev.length = 0; if (r.n % EVERY === 0 || r.over) snap(); }
+  }
+  return { a: Float32Array.from(out), n: out.length / F, t: r.t, score: Math.round(me.score), ev, tr: r.tr };
+}
+// the car at time t on a drawn-out run -> o (fields above)
+export function trackAt(T, t, o = {}) {
+  const F = FIELDS.length, x = Math.max(0, Math.min(T.n - 1, t / (DT * EVERY))), i = Math.min(T.n - 2, Math.floor(x)), k = T.n < 2 ? 0 : Math.min(1, x - i), a = T.a;
+  for (let f = 0; f < F; f++) { const p = a[Math.max(0, i) * F + f], q = T.n < 2 ? p : a[(i + 1) * F + f]; o[FIELDS[f]] = f >= 5 && f !== 8 ? (k < .5 ? p : q) : p + (q - p) * k; }
+  return o;
+}

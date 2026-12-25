@@ -129,7 +129,7 @@ export class Scene {
       const m = g.m; roadAt(p.s, p.d, A); const k = Math.min(1, dt * 12), yaw = Math.atan2(p.vd, Math.max(18, p.v)) * 1.15; g.yaw += (yaw - g.yaw) * k; g.roll += (Math.max(-.09, Math.min(.09, p.vd * p.v * .00016 * (p.steer ? 1 : .5))) - g.roll) * Math.min(1, dt * 7); g.w += p.v * dt / .38;
       if (p.spin > 0) g.turn = (g.turn || 0) + dt * 7.85; else if (g.turn) { g.turn = g.turn % 6.283; g.turn = g.turn > 5.9 || g.turn < .15 ? 0 : g.turn + Math.min(6.283 - g.turn, dt * 9); }
       m.position.set(A.x, A.y + g.st.ride, A.z); m.rotation.set(-Math.atan(A.g) + (p.brake ? .022 : 0), A.h + g.yaw + (g.turn || 0) + (p.face || 0), g.roll, 'YXZ'); const e = g.st.ext; m.rig([e, e, e, e], p.steer * .28, [g.w, g.w, g.w, g.w], p.brake);
-      let op = 1; if (p.ghost > 0 && Math.sin(clock * 22) > 0) op = .38; else if (!p.me && opt.me && Math.abs(p.s - opt.me.s) < 9 && Math.abs(p.d - opt.me.d) < 2.4) op = .35; if (op !== g.op) { g.op = op; for (const q of g.mats) { q.transparent = op < 1; q.opacity = op; q.needsUpdate = true; } }
+      let op = 1; if (p.see) op = .45; else if (p.ghost > 0 && Math.sin(clock * 22) > 0) op = .38; else if (!p.me && opt.me && Math.abs(p.s - opt.me.s) < 9 && Math.abs(p.d - opt.me.d) < 2.4) op = .35; if (op !== g.op) { g.op = op; for (const q of g.mats) { q.transparent = op < 1; q.opacity = op; q.needsUpdate = true; } }
       m.visible = Math.abs(near(p.s - this.at)) < this.far; if (g.tag) { g.tag.position.set(A.x, A.y + 2.5, A.z); g.tag.visible = m.visible && !opt.noTags; }
       if (!this.q && sh < 220) this.put(this.shade, sh++, p.s, p.d, .055, g.yaw + (g.turn || 0), 3, 1, 5.8);
     }

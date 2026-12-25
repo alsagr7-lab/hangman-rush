@@ -5,9 +5,13 @@
 //
 //   GET  /api/traffic/day                        -> today's road {dn, key, seed, look, twist, secs, left (ms to midnight)}
 //   GET  /api/traffic/board?b=day|yday|week|all&me=<uid> -> {b, key, total, rows: [top 50], me: {rank, row} | null}
+//   GET  /api/traffic/replay?b=day|yday|week|all&id=<uid> -> that player's best run on the board, to watch or race:
+//        {mode, dn | seed, car, ins, s, n, c}
 //   POST /api/traffic/run {uid, token, mode: daily|endless, dn | seed, car, ins, score, n}
 //        -> {saved: true, score, best, rank, boards} | {saved: false, why: "signin"} | 400 {error}
 // Boards live in harf_meta: trs:d:<day> (Daily Run), trs:w:<Friday> (Endless this week), trs:a (Endless, all time).
+// Each player's best run on a board is kept beside it as trs:r:<board>:<uid> (one per player per board), so anyone
+// can watch it or race it as a ghost; Daily Run replays are kept two days, weekly ones two weeks.
 const store = require("./store");
 const ident = require("./ident");
 const auth = require("./auth");
@@ -49,6 +53,17 @@ function boardKey(b) {
   return null;
 }
 
+// keep the run that made a player's best on a board, and drop replays nobody can open any more
+async function keepReplay(board, uid, rep, bumped) {
+  if (bumped.best !== rep.s || bumped.was >= rep.s) return;
+  await store.metaPut("trs:r:" + board + ":" + uid, rep);
+  const dn = R.dayNum();
+  if (Math.random() < .1) { // now and then is enough
+    await store.metaPruneBefore("trs:r:trs:d:", "trs:r:trs:d:" + dayKeyOf(dn - 2));
+    await store.metaPruneBefore("trs:r:trs:w:", "trs:r:trs:w:" + R.dayKey(R.weekStart(dn) - 14));
+  }
+}
+
 async function handle(req, res, url, { send, readJson, readBody, ip }, limits) {
   const p = url.pathname;
   if (!p.startsWith("/api/traffic/")) return false;
@@ -64,6 +79,14 @@ async function handle(req, res, url, { send, readJson, readBody, ip }, limits) {
     const L = ranked(await boardGet(k)), i = ident.isUid(me) ? L.findIndex(r => r.id === me) : -1;
     const row = (r, j) => ({ rank: j + 1, id: r.id, n: r.n, c: r.c, s: r.s, car: r.car });
     send(res, 200, { b, key: k.split(":").pop(), total: L.length, rows: L.slice(0, TOP).map(row), me: i >= 0 ? row(L[i], i) : null });
+    return true;
+  }
+  if (p === "/api/traffic/replay" && req.method === "GET") {
+    const k = boardKey(url.searchParams.get("b") || "day"), id = url.searchParams.get("id") || "";
+    if (!k || !ident.isUid(id)) { send(res, 400, { error: "Expected b and id" }); return true; }
+    const r = await store.metaGet("trs:r:" + k + ":" + id), row = (await boardGet(k))[id];
+    if (!r || !row) { send(res, 404, { error: "No replay for that player" }); return true; }
+    send(res, 200, { ...r, n: row.n, c: row.c });
     return true;
   }
   if (p === "/api/traffic/run" && req.method === "POST") {
@@ -91,8 +114,9 @@ async function handle(req, res, url, { send, readJson, readBody, ip }, limits) {
     if (Number(body.score) !== r.score) console.warn(`Traffic: a ${mode} run replayed to ${r.score}, the page said ${Number(body.score)}`);
     const who = await nameOf(uid, body.n), row = { ...who, s: r.score, car: S.CARS_OK(body.car), at: now };
     const out = { saved: true, score: r.score, boards: {} };
-    if (mode === "daily") out.boards.day = await bump("trs:d:" + dayKeyOf(run.day.dn), uid, row);
-    else { out.boards.week = await bump("trs:w:" + R.dayKey(R.weekStart(dn)), uid, row); out.boards.all = await bump("trs:a", uid, row, KEEP_ALL); }
+    const rep = { mode, dn: run.day ? run.day.dn : 0, seed: run.seed || 0, car: row.car, ins: body.ins, s: r.score };
+    if (mode === "daily") { const k = "trs:d:" + dayKeyOf(run.day.dn); out.boards.day = await bump(k, uid, row); await keepReplay(k, uid, rep, out.boards.day); }
+    else for (const [b, k, keep] of [["week", "trs:w:" + R.dayKey(R.weekStart(dn))], ["all", "trs:a", KEEP_ALL]]) { out.boards[b] = await bump(k, uid, row, keep); await keepReplay(k, uid, rep, out.boards[b]); }
     send(res, 200, out);
     return true;
   }

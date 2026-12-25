@@ -1,7 +1,7 @@
 // The phone: join, pick a car, drive.
 import { Scene, THREE } from './scene.js';
 import { Mates, store, el, apiBase } from './net.js';
-import { Solo, Tape, code as inCode, uncode, dailyOf, DT, LIVES } from '../shared/solo.mjs';
+import { Solo, Tape, code as inCode, uncode, dailyOf, DT, LIVES, DAILY_SECS, trackOf, trackAt } from '../shared/solo.mjs';
 import { t as tx, lang, carName, carNote, len as length, nf } from './i18n.js';
 import { Drive, CARS, CAR_IDS } from '../shared/drive.mjs';
 import { Traffic, FLOW, LEVELS } from '../shared/traffic.mjs';
@@ -15,10 +15,11 @@ const HTML = () => `
   <div id="top"><div id="clock">1:30</div><div id="score">0</div></div>
   <ol id="board"></ol><canvas id="mini" width="220" height="220" aria-hidden="true"></canvas>
   <div id="combo" hidden><b id="cm">x1</b><span id="cp">0</span><i><u id="cb"></u></i></div>
-  <div id="note" aria-live="polite"></div><div id="kmh"><b>0</b>km/h</div>
+  <div id="gline" hidden></div><div id="note" aria-live="polite"></div><div id="kmh"><b>0</b>km/h</div>
   <div id="left" class="pad"><svg viewBox="0 0 40 40"><path d="M25 8 12 20l13 12"/></svg></div><div id="right" class="pad"><svg viewBox="0 0 40 40"><path d="M15 8l13 12-13 12"/></svg></div>
 </div>
 <div id="big" hidden></div>
+<div id="wbar" hidden><b id="wwho"></b><div class="row"><button id="wplay" class="sm" aria-label="${tx('pause')}">❚❚</button><input id="wslide" type="range" min="0" max="1000" value="0" aria-label="${tx('seek')}"><span id="wtime">0:00</span><button id="wspeed" class="sm">1×</button><button id="wclose" class="sm" aria-label="${tx('close')}">✕</button></div></div>
 <section id="join" class="panel"><div class="in">
   <h1>${tx('title')}</h1>
   <div id="modes"><button class="mode" id="mDaily"><b>${tx('dailyRun')}</b><span id="dInfo">${tx('dailyOff')}</span><small>${tx('dailyNote')}</small><em id="dBest"></em></button>
@@ -42,6 +43,7 @@ const HTML = () => `
   <div id="sDone" hidden><p id="sHead"></p><p id="sScore"></p><p id="sNote" aria-live="polite"></p></div>
   <h2>${tx('yourCar')}</h2><div id="scars" role="radiogroup" aria-label="${tx('yourCar')}"></div>
   <h2>${tx('board')}</h2><div class="pick" id="sTabs"></div><ol id="sBoard"></ol><p id="sMe"></p>
+  <p id="sGhost" hidden><span id="sGhostT"></span> <button id="sGhostX" class="sm">✕</button></p>
   <p id="sSign" hidden>${tx('signIn')} <a href="/">${tx('signInBtn')}</a></p>
 </div><div class="dock"><button class="go" id="sGo">${tx('start')}</button></div></section>
 <div id="watch" hidden><b id="wtitle"></b><span id="wsub"></span></div>
@@ -124,7 +126,7 @@ export function start(makeNet, cfg = {}) {
   const mini = $('mini').getContext('2d'); let miniT = 0, box = null; function map(list) { const c = mini, W = 220; if (!box) { const a = Math.min(...ROAD.x), b = Math.max(...ROAD.x), p = Math.min(...ROAD.z), q = Math.max(...ROAD.z), k = 180 / Math.max(b - a, q - p); box = (x, z) => [W / 2 - (x - (a + b) / 2) * k, W / 2 - (z - (p + q) / 2) * k]; }
     c.clearRect(0, 0, W, W); c.beginPath(); for (let i = 0; i < ROAD.N; i += 20) c.lineTo(...box(ROAD.x[i], ROAD.z[i])); c.closePath(); c.lineWidth = 15; c.strokeStyle = '#15130fb0'; c.stroke(); c.lineWidth = 5; c.strokeStyle = '#fff'; c.stroke(); const o = {}; for (const p of list) { roadAt(p.s, 0, o); c.beginPath(); c.arc(...box(o.x, o.z), p.me ? 13 : 9, 0, 7); c.fillStyle = p.color; c.fill(); c.lineWidth = 4; c.strokeStyle = p.me ? '#fff' : '#15130f'; c.stroke(); } }
   function hud(t, list, dt, M = me) { // M: whose numbers are shown (you, or the driver you're watching)
-    const secs = solo && phase === 'solo' ? (solo.mode === 'daily' ? solo.secs : 0) : room.opt.secs, left = Math.max(0, secs - Math.max(0, t)), q = secs ? Math.ceil(left) : 1; $('clock').textContent = secs ? Math.floor(q / 60) + ':' + String(q % 60).padStart(2, '0') : '♥'.repeat(solo.left) + '♡'.repeat(LIVES - solo.left); $('clock').classList.toggle('low', q <= 10); $('score').textContent = nf(M.score); $('kmh').firstChild.textContent = Math.round(M.v * 3.6);
+    const SV = phase === 'replay' ? view : phase === 'solo' ? solo : null, secs = SV ? (SV.mode === 'daily' ? DAILY_SECS : 0) : room.opt.secs, left = Math.max(0, secs - Math.max(0, t)), q = secs ? Math.ceil(left) : 1, lv = SV && !secs ? Math.max(0, LIVES - (M.crashes || 0)) : 0; $('clock').textContent = secs ? Math.floor(q / 60) + ':' + String(q % 60).padStart(2, '0') : '♥'.repeat(lv) + '♡'.repeat(LIVES - lv); $('clock').classList.toggle('low', q <= 10); $('score').textContent = nf(M.score); $('kmh').firstChild.textContent = Math.round(M.v * 3.6);
     show('combo', M.pend > 1); if (M.pend > 1) { $('cm').textContent = 'x' + (M.mult.toFixed(1).replace('.0', '')); $('cp').textContent = nf(M.pend); $('cb').style.width = Math.min(100, (M.hold || 0) / 3.5 * 100) + '%'; $('combo').classList.toggle('with', M.convoy > 0); }
     if ((noteT -= dt) < 0 && $('note').textContent) $('note').textContent = ''; const n = t < 0 ? String(Math.ceil(-t)) : t < .8 ? tx('go') : q <= 0 ? tx('time') : ''; if (n !== lastCount) { lastCount = n; show('big', !!n); $('big').textContent = n; if (n) snd.tone([n === tx('go') ? 880 : n === tx('time') ? 392 : 440], .12, .3); }
     if ((miniT -= dt) < 0) { miniT = .2; map(list); const L = list.map(p => ({ ...p })).sort((a, b) => b.score - a.score); $('board').replaceChildren(...L.map(p => { const l = el('li', p.me ? 'me' : ''), d = el('i'), g = Math.round(p.s - M.s); d.style.background = p.color; l.append(d, el('b', '', p.name), el('span', '', nf(p.score)), el('small', '', p.me || !me ? '' : Math.abs(g) < 8 ? tx('beside') : tx(g > 0 ? 'ahead' : 'back', { m: Math.abs(g) }))); return l; })); }
@@ -140,27 +142,32 @@ export function start(makeNet, cfg = {}) {
     $('dInfo').textContent = today ? tx('todayIs', { p: tx('look_' + today.look), x: tx('twist_' + today.twist) }) : tx('dailyOff'); $('mDaily').disabled = !today;
     const d = today && store.get('best.d.' + today.key, 0), e = store.get('best.e', 0); $('dBest').textContent = d ? tx('yourBest', { v: nf(d) }) : ''; $('eBest').textContent = e ? tx('yourBest', { v: nf(e) }) : '';
   }
-  function openSolo(m) {
-    soloMode = m; boardTab = m === 'daily' ? 'day' : 'week'; phase = 'menu'; me = null; solo = null; document.body.classList.add('solo');
+  function openSolo(m, back) {
+    if (m !== soloMode && !back) { ghost = null; show('sGhost', false); } soloMode = m; boardTab = m === 'daily' ? 'day' : 'week'; phase = 'menu'; me = null; solo = null; document.body.classList.add('solo');
     if (m === 'daily' && today) { const d = dailyOf(today.dn); sc.setLook(d.look); tr = new Solo({ mode: 'daily', day: d, car }).tr; } else { sc.setLook(null); tr = new Solo({ mode: 'endless', seed: 7, car }).tr; }
     $('sTitle').textContent = tx(m === 'daily' ? 'dailyRun' : 'endless'); $('sSub').textContent = m === 'daily' ? (today ? tx('todayIs', { p: tx('look_' + today.look), x: tx('twist_' + today.twist) }) + ' · ' : '') + tx('dailyNote') : tx('endlessNote');
     $('sTabs').replaceChildren(...(m === 'daily' ? ['day', 'yday'] : ['week', 'all']).map(b => { const x = el('button', '', tx('tab_' + b)); x.dataset.v = b; x.onclick = () => { boardTab = b; loadBoard(); }; return x; }));
-    $('sGo').textContent = tx('start'); show('sDone', false); show('sSign', !ac().signed); show('join', false); show('room', false); show('hud', false); show('solo', true); $('solo').querySelector('.in').scrollTop = 0; mark(); loadBoard();
+    if (!back) { $('sGo').textContent = tx('start'); show('sDone', false); } show('sSign', !ac().signed); show('join', false); show('room', false); show('hud', false); show('solo', true); $('solo').querySelector('.in').scrollTop = 0; mark(); loadBoard();
   }
   async function loadBoard() {
     for (const b of $('sTabs').children) { const on = b.dataset.v === boardTab; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
     const n = ++boardReq, a = ac(); $('sBoard').replaceChildren(el('li', 'note', tx('boardLoading'))); $('sMe').textContent = '';
     let j; try { j = await getJ('/api/traffic/board?b=' + boardTab + '&me=' + encodeURIComponent(a.uid)); } catch (e) { if (n === boardReq) $('sBoard').replaceChildren(el('li', 'note', tx('boardOff'))); return; }
     if (n !== boardReq) return;
-    $('sBoard').replaceChildren(...(j.rows.length ? j.rows.slice(0, 10).map(r => { const l = el('li', r.id === a.uid ? 'me' : ''), d = el('i'); d.style.background = r.c; l.append(el('span', 'rk', String(r.rank)), d, el('b', '', r.n), el('span', 'sc', nf(r.s))); return l; }) : [el('li', 'note', tx('noRuns'))]));
+    const b0 = boardTab, rowOf = r => { const l = el('li', r.id === a.uid ? 'me' : ''), d = el('i'), top = el('button', 'rowb'); d.style.background = r.c; top.append(el('span', 'rk', String(r.rank)), d, el('b', '', r.n), el('span', 'sc', nf(r.s))); top.setAttribute('aria-expanded', 'false');
+      const acts = el('div', 'acts'); acts.hidden = true; const w = el('button', 'sm', tx('watch')); w.onclick = () => watchRun(b0, r.id); acts.append(w);
+      if (b0 !== 'yday') { const g = el('button', 'sm', tx('raceGhost')); g.onclick = () => raceGhost(b0, r.id); acts.append(g); }
+      top.onclick = () => { const open = acts.hidden; for (const x of $('sBoard').querySelectorAll('.acts')) x.hidden = true; for (const x of $('sBoard').querySelectorAll('.rowb')) x.setAttribute('aria-expanded', 'false'); acts.hidden = !open; top.setAttribute('aria-expanded', String(open)); };
+      l.append(top, acts); return l; };
+    $('sBoard').replaceChildren(...(j.rows.length ? j.rows.slice(0, 10).map(rowOf) : [el('li', 'note', tx('noRuns'))]));
     $('sMe').textContent = j.me && j.me.rank > 10 ? tx('youRank', { r: j.me.rank, v: nf(j.me.s) }) : '';
   }
   function soloGo() {
     snd.wake(soundOn); const seed = 1 + Math.floor(Math.random() * 2147483000);
     if (soloMode === 'daily' && !today) return;
-    solo = soloMode === 'daily' ? new Solo({ mode: 'daily', day: dailyOf(today.dn), car }) : new Solo({ mode: 'endless', seed, car }); solo.seed = seed; solo.dn = today ? today.dn : 0;
+    const sd = soloMode === 'endless' && ghost && ghost.seed ? ghost.seed : seed; solo = soloMode === 'daily' ? new Solo({ mode: 'daily', day: dailyOf(today.dn), car }) : new Solo({ mode: 'endless', seed: sd, car }); solo.seed = sd; solo.dn = today ? today.dn : 0;
     tr = solo.tr; me = solo.me; tape = new Tape(); acc = 0; soloT = -3; phase = 'solo'; lastCount = ''; last = 0; shake = 0;
-    show('solo', false); show('hud', true); $('note').textContent = ''; hold.clear(); pads(); awake();
+    show('solo', false); show('hud', true); show('gline', !!ghost); $('note').textContent = ''; hold.clear(); pads(); awake(); if (soloMode === 'daily') sc.setLook(dailyOf(today.dn).look); else sc.setLook(null);
     const d = document.documentElement; if (!fine && d.requestFullscreen && !cfg.noFull) d.requestFullscreen().catch(() => { });
   }
   // the countdown, then fixed steps for the time that passed (a hidden tab pauses the run)
@@ -173,7 +180,7 @@ export function start(makeNet, cfg = {}) {
     const run = solo, score = Math.round(run.me.score), crashed = run.mode === 'endless' && (run.me.crashes || 0) >= LIVES, k = bestKey(), was = store.get(k, 0);
     if (score > was) store.set(k, score);
     snd.tone([crashed ? 330 : 523, crashed ? 247 : 659], .15, .3); say(crashed ? tx('crashedOut') : tx('timeUp'), crashed ? 'bad' : 'gold');
-    setTimeout(() => { if (solo !== run) return; phase = 'done'; me = null; show('hud', false); show('solo', true); show('sDone', true); $('solo').querySelector('.in').scrollTop = 0;
+    setTimeout(() => { if (solo !== run) return; phase = 'done'; me = null; show('gline', false); show('hud', false); show('solo', true); show('sDone', true); $('solo').querySelector('.in').scrollTop = 0;
       $('sHead').textContent = crashed ? tx('crashedOut') : tx('yourScore'); $('sScore').textContent = nf(score); $('sGo').textContent = tx('playAgain'); paintModes(); }, 1400);
     $('sNote').textContent = score > was && was ? tx('newBest') : '';
     const a = ac(); if (!a.signed || !a.uid) { show('sSign', true); return; }
@@ -187,8 +194,43 @@ export function start(makeNet, cfg = {}) {
       boardTab = first[0]; loadBoard();
     } catch (e) { if (solo === run) $('sNote').textContent = tx('notSaved'); }
   }
+  // ---- replays: watch a player's best run (play, pause, a slider, 2×) or race it as a ghost
+  let view = null, ghost = null, dragging = false; const GQ = {};
+  const runOf = r => r.mode === 'daily' ? { mode: 'daily', day: dailyOf(r.dn), car: r.car } : { mode: 'endless', seed: r.seed, car: r.car };
+  async function fetchReplay(b, id) { const r = await getJ('/api/traffic/replay?b=' + b + '&id=' + encodeURIComponent(id)); return { r, T: trackOf(runOf(r), r.ins) }; }
+  const clockOf = x => { const q = Math.floor(x); return Math.floor(q / 60) + ':' + String(q % 60).padStart(2, '0'); };
+  async function watchRun(b, id) {
+    let got; try { got = await fetchReplay(b, id); } catch (e) { $('sNote').textContent = tx('noReplay'); show('sDone', true); return; }
+    const { r, T: tk } = got; view = { T: tk, mode: r.mode, car: r.car, name: r.n, c: r.c, t: 0, play: true, speed: 1, from: phase, ev: 0 };
+    sc.setLook(r.mode === 'daily' ? dailyOf(r.dn).look : null); tr = tk.tr; phase = 'replay'; solo = null; lastCount = ''; shake = 0;
+    me = { id: r.car, s: 0, d: 0, v: 0, vd: 0, steer: 0, spin: 0, ghost: 0, brake: 0, score: 0, pend: 0, mult: 1, hold: 0, convoy: 0, crashes: 0, ev: [] }; replayStep(0);
+    $('wwho').textContent = tx('replayOf', { n: r.n, v: nf(r.s) }); show('solo', false); show('hud', true); show('wbar', true); document.body.classList.add('replaying'); paintBar();
+  }
+  // move the replay on by dt (when playing) and put the car where the run had it
+  function replayStep(dt) {
+    const V = view, was = V.t; if (V.play && !dragging) { V.t = Math.min(V.T.t, V.t + dt * V.speed); if (V.t >= V.T.t) { V.play = false; paintBar(); } }
+    trackAt(V.T, V.t, me); me.ev.length = 0;
+    if (V.t > was && V.t - was < .5) for (const e of V.T.ev) if (e[0] > was && e[0] <= V.t) me.ev.push([e[1], e[2]]);
+    if (!dragging && (V.n = (V.n || 0) + 1) % 6 === 0) { $('wslide').value = Math.round(V.t / V.T.t * 1000); $('wtime').textContent = clockOf(V.t) + ' / ' + clockOf(V.T.t); }
+    events(V.t); return V.t;
+  }
+  function paintBar() { if (!view) return; $('wplay').textContent = view.play ? '❚❚' : '▶'; $('wplay').setAttribute('aria-label', tx(view.play ? 'pause' : 'play')); $('wspeed').textContent = view.speed + '×'; $('wtime').textContent = clockOf(view.t) + ' / ' + clockOf(view.T.t); }
+  $('wplay').onclick = () => { if (!view) return; if (!view.play && view.t >= view.T.t) view.t = 0; view.play = !view.play; snd.wake(soundOn); paintBar(); };
+  $('wspeed').onclick = () => { if (!view) return; view.speed = view.speed === 1 ? 2 : view.speed === 2 ? .5 : 1; paintBar(); };
+  const seek = () => { if (view) { view.t = +$('wslide').value / 1000 * view.T.t; $('wtime').textContent = clockOf(view.t) + ' / ' + clockOf(view.T.t); } };
+  $('wslide').addEventListener('input', () => { dragging = true; seek(); }); $('wslide').addEventListener('change', () => { seek(); dragging = false; });
+  for (const id of ['wbar']) for (const ev of ['pointerdown', 'pointermove']) $(id).addEventListener(ev, e => e.stopPropagation());
+  $('wclose').onclick = () => { const V = view; view = null; me = null; show('wbar', false); show('hud', false); document.body.classList.remove('replaying'); openSolo(soloMode, true); if (V && V.done) show('sDone', true); };
+  // racing a ghost: its car drives its run beside yours (it can't touch you); Endless uses its traffic
+  async function raceGhost(b, id) {
+    let got; try { got = await fetchReplay(b, id); } catch (e) { return; }
+    const { r, T: tk } = got; ghost = { T: tk, name: r.n, c: r.c, car: r.car, seed: r.seed, id };
+    $('sGhostT').textContent = tx('racing', { n: r.n, v: nf(r.s) }); show('sGhost', true); soloGo();
+  }
+  function ghostCar(t) { const o = trackAt(ghost.T, Math.max(0, t), GQ); $('gline').textContent = tx('ghostIs', { n: ghost.name, v: nf(o.score) }); return { n: 'gh:' + ghost.id + ghost.car, name: ghost.name, car: ghost.car, color: ghost.c, s: o.s, d: o.d, v: o.v, vd: o.vd, steer: o.steer, spin: o.spin, ghost: 0, brake: o.brake, see: 1, score: Math.round(o.score) }; }
+  $('sGhostX').onclick = () => { ghost = null; show('sGhost', false); };
   $('mDaily').onclick = () => openSolo('daily'); $('mEndless').onclick = () => openSolo('endless'); $('sGo').onclick = soloGo;
-  $('sBack').onclick = () => { solo = null; me = null; phase = 'join'; document.body.classList.remove('solo'); show('solo', false); show('join', true); paintModes(); };
+  $('sBack').onclick = () => { solo = null; me = null; ghost = null; show('sGhost', false); phase = 'join'; document.body.classList.remove('solo'); show('solo', false); show('join', true); paintModes(); };
   loadDay();
 
   // ---- every frame
@@ -197,14 +239,14 @@ export function start(makeNet, cfg = {}) {
   function frame(now) {
     requestAnimationFrame(frame); if (document.hidden) return; const dt = Math.min(.1, (now - (last || now)) / 1000); last = now; spinT += dt; sc.size(); const wide = sc.cam.aspect;
     if (dt && ++warm > 60) { slow += (dt - slow) * .03; if (slow > .027 && sc.ratio > .75) { sc.ratio = Math.max(.75, sc.ratio - .25); slow = .016; warm = 0; } }
-    if (phase === 'solo' && solo || phase === 'run' && me && room) {
-      const S1 = phase === 'solo', t = S1 ? soloStep(dt) : T(), end = S1 ? 1e9 : room.opt.secs, L = S1 ? [] : others(t);
+    if (phase === 'solo' && solo || phase === 'replay' && view || phase === 'run' && me && room) {
+      const S1 = phase !== 'run', t = phase === 'replay' ? replayStep(dt) : S1 ? soloStep(dt) : T(), end = S1 ? 1e9 : room.opt.secs, L = phase === 'solo' && ghost ? [ghostCar(t)] : S1 ? [] : others(t);
       if (S1) { } else if (t < 0) { me.s = grid(my).s + FLOW * t; me.v = FLOW; me.steer = 0; } else if (t <= end) { // lost time (a call, a stutter) is skipped, not replayed
         const inp = hands(), front = Math.max(0, ...L.map(p => p.s - me.s)), near = L.filter(p => Math.abs(p.s - me.s) < 30).map(p => [p.s - me.s, p.d]), n = Math.max(1, Math.ceil(dt * 90)); for (let i = 1; i <= n; i++) me.step(dt / n, inp, t - dt + dt * i / n, tr, front, near); events(t);
       } else { if (!ended) { ended = 1; me.bank(); events(t); sentAt = 0; } me.v = Math.max(FLOW, me.v - 14 * dt); me.s += me.v * dt; me.d += (Math.max(-9, Math.min(9, me.d)) - me.d) * dt; me.ghost = 1; me.steer = me.vd = 0; }
       if (!S1 && now - sentAt > 80) { sentAt = now; const r = v => Math.round(v * 100) / 100; net.send({ t: 'st', a: [Math.round(Math.min(t, end) * 1000), r(me.s), r(me.d), r(me.v), r(me.vd), r(me.steer), Math.round(me.score), Math.round(me.pend), r(me.mult), (me.ghost > 0 && !ended ? 1 : 0) | (me.spin > 0 ? 2 : 0) | me.brake * 4] }); }
-      const mine = { n: S1 ? 0 : my, name: S1 ? '' : who(my) ? who(my).name : '', car: me.id, color: COLORS[S1 ? 0 : my], s: me.s, d: me.d, v: me.v, vd: me.vd, steer: me.steer, spin: me.spin, ghost: ended ? 0 : me.ghost, brake: me.brake, score: Math.round(me.score), me: 1 };
-      sc.at = me.s; sc.traffic(tr, Math.max(t, S1 ? 0 : t), me.s); sc.players([mine, ...L], dt, spinT, { me, noTags: S1 }); hud(t, [mine, ...L], dt); snd.engine(me.v, 1, me.brake ? .2 : 1);
+      const mine = { n: phase === 'replay' ? 'rp' : S1 ? 0 : my, name: S1 ? '' : who(my) ? who(my).name : '', car: me.id, color: COLORS[S1 ? 0 : my], s: me.s, d: me.d, v: me.v, vd: me.vd, steer: me.steer, spin: me.spin, ghost: ended ? 0 : me.ghost, brake: me.brake, score: Math.round(me.score), me: 1 };
+      sc.at = me.s; sc.traffic(tr, Math.max(t, S1 ? 0 : t), me.s); sc.players([mine, ...L], dt, spinT, { me, noTags: S1 && !L.length }); hud(t, [mine, ...L], dt); snd.engine(me.v, phase === 'replay' && !view.play ? 0 : 1, me.brake ? .2 : 1);
       cam.d += (me.d * .86 - cam.d) * Math.min(1, dt * 7); cam.v += (me.v - cam.v) * Math.min(1, dt * 3); shake = Math.max(0, shake - dt * 2.4); const tall = wide < 1, back = (tall ? 9.5 : 7.2) + (cam.v - 40) * .035, k = shake * shake * .5;
       roadAt(me.s - back, cam.d, O); a.set(O.x + (Math.random() - .5) * k, O.y + (tall ? 4.1 : 3) + (Math.random() - .5) * k, O.z); roadAt(me.s + (tall ? 17 : 20), cam.d * .9 + me.d * .1, O); b.set(O.x, O.y + (tall ? .2 : .9), O.z); sc.look(a, b, (tall ? 72 : 60) + Math.max(0, cam.v - 40) * .35, me.steer * .018); sc.draw(me.s);
     } else if (phase === 'watch' && room) { // sitting out: follow one of the drivers, with their numbers on the HUD

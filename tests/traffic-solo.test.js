@@ -52,6 +52,11 @@ test("a signed-in player's Daily Run is checked and kept at its best; guests are
   await post({ uid: UID, token: TOKEN, mode: "daily", dn: d.dn, car: "barq", ins: lo.ins, score: lo.score });
   const board = await get("/api/traffic/board?b=day&me=" + UID);
   assert.strictEqual(board.total, 2); assert.strictEqual(board.rows[0].s, hi.score); assert.strictEqual(board.me.rank, 1); assert.strictEqual(board.rows[0].n, "Fahad");
+  // the best run is kept to watch: the same inputs, so it drives to the same score
+  const rp = await get("/api/traffic/replay?b=day&id=" + UID);
+  assert.strictEqual(rp.s, hi.score); assert.deepStrictEqual(rp.ins, hi.ins); assert.strictEqual(rp.car, "barq"); assert.strictEqual(rp.n, "Fahad");
+  assert.strictEqual(S.trackOf({ mode: "daily", day: S.dailyOf(rp.dn), car: rp.car }, rp.ins).score, hi.score);
+  assert.strictEqual((await fetch(BASE + "/api/traffic/replay?b=day&id=p_nobody0001")).status, 404);
   // an unfinished run and yesterday's road are refused
   assert.strictEqual((await post({ uid: UID, token: TOKEN, mode: "daily", dn: d.dn, car: "barq", ins: hi.ins.slice(0, 20), score: 1 })).status, 400);
   assert.strictEqual((await post({ uid: UID, token: TOKEN, mode: "daily", dn: d.dn - 3, car: "barq", ins: hi.ins, score: hi.score })).status, 400);
@@ -61,6 +66,6 @@ test("Endless runs go on this week's board and the all-time board", async () => 
   const run = { mode: "endless", seed: 4242, car: "dhib" }, a = drive(run, 15);
   const r = await post({ uid: UID, token: TOKEN, mode: "endless", seed: 4242, car: "dhib", ins: a.ins, score: a.score });
   assert.strictEqual(r.j.saved, true); assert.strictEqual(r.j.score, a.score);
-  for (const b of ["week", "all"]) { const L = await get("/api/traffic/board?b=" + b + "&me=" + UID); assert.strictEqual(L.me.s, a.score); }
+  for (const b of ["week", "all"]) { const L = await get("/api/traffic/board?b=" + b + "&me=" + UID); assert.strictEqual(L.me.s, a.score); assert.strictEqual((await get("/api/traffic/replay?b=" + b + "&id=" + UID)).seed, 4242); }
   assert.strictEqual((await get("/api/traffic/board?b=yday")).total, 0);
 });

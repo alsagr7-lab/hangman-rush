@@ -45,8 +45,15 @@ h2.fr{margin-top:22px}
 #sDone{margin-top:12px;background:#efe6d4;border-radius:14px;padding:12px 16px}#sHead{font-weight:700}#sScore{font-size:44px;font-weight:900;line-height:1.1;letter-spacing:-.02em}#sNote{font-weight:700;color:var(--sign)}#sNote:empty{display:none}
 #scars{display:grid;grid-auto-flow:column;grid-auto-columns:158px;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -20px;padding:3px 20px 8px}
 #sTabs{grid-template-columns:1fr 1fr}
-#sBoard li{display:grid;grid-template-columns:28px 16px 1fr auto;gap:10px;align-items:center;min-height:38px;border-bottom:1px solid var(--line)}#sBoard li.note{display:block;color:var(--soft);border:0;padding-top:6px}
+#sBoard li{border-bottom:1px solid var(--line)}.play .rowb{display:grid;grid-template-columns:28px 16px 1fr auto;gap:10px;align-items:center;min-height:44px;width:100%}#sBoard li.note{display:block;color:var(--soft);border:0;padding-top:6px}
 #sBoard i{width:16px;height:16px;border-radius:50%}#sBoard .rk{font-weight:700;color:var(--soft)}#sBoard b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sBoard .sc{font-weight:900}#sBoard li.me{background:#fff3c4}
 #sMe{font-weight:700;margin-top:8px}#sMe:empty{display:none}#sSign{margin-top:12px;font-weight:700}#sSign a{color:var(--sign)}
 body.solo #board{display:none}
 #solo{max-height:80%}
+#sBoard .acts{display:flex;gap:8px;padding:0 0 10px 38px}#sBoard .acts button{flex:1}#sBoard li.me .rowb{background:#fff3c4}#sBoard li.me{background:none}
+#sGhost{margin-top:10px;font-weight:700;display:flex;align-items:center;gap:8px;justify-content:space-between;background:#e7e1f7;border-radius:10px;padding:4px 4px 4px 12px}
+#gline{position:absolute;top:calc(94px + var(--t));left:50%;transform:translateX(-50%);background:#15130fb0;border-radius:10px;padding:3px 10px;font-size:14px;white-space:nowrap}
+#wbar{position:fixed;left:0;right:0;bottom:0;padding:10px calc(14px + var(--r)) calc(12px + var(--b)) calc(14px + var(--l));background:#15130fd9;color:#fff;z-index:4;display:grid;gap:6px}
+#wbar b{font-weight:900}#wbar .row{display:flex;align-items:center;gap:8px}#wbar input{flex:1;accent-color:var(--yel);height:32px}#wbar span{font-weight:700;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.play #wbar .sm{background:#ffffff26;color:#fff}
+body.replaying .pad{display:none}
