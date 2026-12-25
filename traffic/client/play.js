@@ -136,11 +136,11 @@ export function start(makeNet, cfg = {}) {
   let solo = null, soloMode = 'daily', today = null, tape = null, acc = 0, soloT = 0, boardTab = 'day', boardReq = 0;
   const API = apiBase(), ac = () => { try { return { uid: localStorage.getItem('hr-uid') || '', token: localStorage.getItem('hr-token') || '', signed: !!localStorage.getItem('hr-acct') }; } catch (e) { return { uid: '', token: '', signed: false }; } };
   const getJ = async u => { const r = await fetch(API + u); if (!r.ok) throw new Error(r.status); return r.json(); };
-  const bestKey = () => soloMode === 'daily' ? 'best.d.' + (today ? today.key : '') : 'best.e';
+  const bestKey = () => soloMode === 'daily' ? 'best.d2.' + (today ? today.key : '') : 'best.e';
   async function loadDay() { try { today = await getJ('/api/traffic/day'); } catch (e) { today = null; setTimeout(loadDay, 8000); } paintModes(); }
   function paintModes() {
     $('dInfo').textContent = today ? tx('todayIs', { p: tx('look_' + today.look), x: tx('twist_' + today.twist) }) : tx('dailyOff'); $('mDaily').disabled = !today;
-    const d = today && store.get('best.d.' + today.key, 0), e = store.get('best.e', 0); $('dBest').textContent = d ? tx('yourBest', { v: nf(d) }) : ''; $('eBest').textContent = e ? tx('yourBest', { v: nf(e) }) : '';
+    const d = today && store.get('best.d2.' + today.key, 0), e = store.get('best.e', 0); $('dBest').textContent = d ? tx('yourBest', { v: nf(d) }) : ''; $('eBest').textContent = e ? tx('yourBest', { v: nf(e) }) : '';
   }
   function openSolo(m, back) {
     if (m !== soloMode && !back) { ghosts = []; paintGhosts(); } soloMode = m; boardTab = m === 'daily' ? 'day' : 'week'; phase = 'menu'; me = null; solo = null; document.body.classList.add('solo');

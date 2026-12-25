@@ -1,4 +1,4 @@
-// Traffic Rush alone (rushgames.cc/traffic): the Daily Run (two minutes on the day's road, the same for everyone, a new
+// Traffic Rush alone (rushgames.cc/traffic): the Daily Run (45 seconds on the day's road, the same for everyone, a new
 // place and kind of traffic every day) and Endless (until the third crash). Only signed-in players are on the boards.
 // A page sends the run's inputs, not just its score: the server drives the run again (traffic/shared/solo.mjs, which
 // comes out exactly the same everywhere) and puts that score on the board.
@@ -9,7 +9,7 @@
 //        {mode, dn | seed, car, ins, s, n, c}
 //   POST /api/traffic/run {uid, token, mode: daily|endless, dn | seed, car, ins, score, n}
 //        -> {saved: true, score, best, rank, boards} | {saved: false, why: "signin"} | 400 {error}
-// Boards live in harf_meta: trs:d:<day> (Daily Run), trs:w:<Friday> (Endless this week), trs:a (Endless, all time).
+// Boards live in harf_meta: trs:d2:<day> (Daily Run, 45 seconds; trs:d: held the first, 2-minute ones), trs:w:<Friday> (Endless this week), trs:a (Endless, all time).
 // Each player's best run on a board is kept beside it as trs:r:<board>:<uid> (one per player per board), so anyone
 // can watch it or race it as a ghost; Daily Run replays are kept two days, weekly ones two weeks.
 const store = require("./store");
@@ -62,8 +62,8 @@ async function nameOf(uid, sent) {
 }
 function boardKey(b) {
   const dn = R.dayNum();
-  if (b === "day") return "trs:d:" + dayKeyOf(dn);
-  if (b === "yday") return "trs:d:" + dayKeyOf(dn - 1);
+  if (b === "day") return "trs:d2:" + dayKeyOf(dn);
+  if (b === "yday") return "trs:d2:" + dayKeyOf(dn - 1);
   if (b === "week") return "trs:w:" + R.weekStartKey();
   if (b === "all") return "trs:a";
   return null;
@@ -75,7 +75,7 @@ async function keepReplay(board, uid, rep, bumped) {
   await store.metaPut("trs:r:" + board + ":" + uid, rep);
   const dn = R.dayNum();
   if (Math.random() < .1) { // now and then is enough
-    await store.metaPruneBefore("trs:r:trs:d:", "trs:r:trs:d:" + dayKeyOf(dn - 2));
+    await store.metaPruneBefore("trs:r:trs:d2:", "trs:r:trs:d2:" + dayKeyOf(dn - 2)); await store.metaPruneBefore("trs:r:trs:d:", "trs:r:trs:d:" + dayKeyOf(dn + 1)); // the old 2-minute replays
     await store.metaPruneBefore("trs:r:trs:w:", "trs:r:trs:w:" + R.dayKey(R.weekStart(dn) - 14));
   }
 }
@@ -131,7 +131,7 @@ async function handle(req, res, url, { send, readJson, readBody, ip }, limits) {
     const who = await nameOf(uid, body.n), row = { ...who, s: r.score, car: S.CARS_OK(body.car), at: now };
     const out = { saved: true, score: r.score, boards: {} };
     const rep = { mode, dn: run.day ? run.day.dn : 0, seed: run.seed || 0, car: row.car, ins: body.ins, s: r.score };
-    if (mode === "daily") { const k = "trs:d:" + dayKeyOf(run.day.dn); out.boards.day = await bump(k, uid, row); await keepReplay(k, uid, rep, out.boards.day); }
+    if (mode === "daily") { const k = "trs:d2:" + dayKeyOf(run.day.dn); out.boards.day = await bump(k, uid, row); await keepReplay(k, uid, rep, out.boards.day); }
     else for (const [b, k, keep] of [["week", "trs:w:" + R.dayKey(R.weekStart(dn))], ["all", "trs:a", KEEP_ALL]]) { out.boards[b] = await bump(k, uid, row, keep); await keepReplay(k, uid, rep, out.boards[b]); }
     send(res, 200, out);
     return true;

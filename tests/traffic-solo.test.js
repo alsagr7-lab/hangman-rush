@@ -32,7 +32,7 @@ function drive(run, wiggle) {
 
 test("today's road: a place and a kind of traffic", async () => {
   const d = await get("/api/traffic/day");
-  assert.ok(S.LOOKS.includes(d.look)); assert.ok(d.twist in S.TWISTS); assert.strictEqual(d.secs, 120); assert.ok(d.left > 0);
+  assert.ok(S.LOOKS.includes(d.look)); assert.ok(d.twist in S.TWISTS); assert.strictEqual(d.secs, 45); assert.ok(d.left > 0);
 });
 
 test("a signed-in player's Daily Run is checked and kept at its best; guests aren't on the board", async () => {
