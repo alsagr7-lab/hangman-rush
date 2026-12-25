@@ -42,10 +42,10 @@ const HTML = () => `
   <div class="head"><button id="sBack" class="sm">${tx('back')}</button><button id="snd2" class="sm"></button></div>
   <h1 id="sTitle"></h1><p id="sSub"></p>
   <div id="sDone" hidden><p id="sHead"></p><p id="sScore"></p><p id="sNote" aria-live="polite"></p></div>
+  <div id="sSign" hidden><p>${tx('signIn')}</p><div id="gslot"></div><p id="sSignMsg" aria-live="polite"></p></div>
   <h2>${tx('yourCar')}</h2><div id="scars" role="radiogroup" aria-label="${tx('yourCar')}"></div>
   <h2>${tx('board')}</h2><div class="pick" id="sTabs"></div><div class="pick" id="sMany"><button id="sAll" hidden>${tx('watchAll')}</button><button id="sTop" hidden>${tx('raceTop')}</button></div><ol id="sBoard"></ol><p id="sMe"></p>
   <p id="sGhost" hidden><span id="sGhostT"></span> <button id="sGhostX" class="sm">✕</button></p>
-  <p id="sSign" hidden>${tx('signIn')} <a href="/">${tx('signInBtn')}</a></p>
 </div><div class="dock"><button class="go" id="sGo">${tx('start')}</button></div></section>
 <div id="watch" hidden><b id="wtitle"></b><span id="wsub"></span></div>
 <div id="lost" hidden>${tx('lost')}</div>`;
@@ -148,7 +148,7 @@ export function start(makeNet, cfg = {}) {
     if (m === 'daily' && today) { const d = dailyOf(today.dn); sc.setLook(d.look); tr = new Solo({ mode: 'daily', day: d, car }).tr; } else { sc.setLook(null); tr = new Solo({ mode: 'endless', seed: 7, car }).tr; }
     $('sTitle').textContent = tx(m === 'daily' ? 'dailyRun' : 'endless'); $('sSub').textContent = m === 'daily' ? (today ? tx('todayIs', { p: tx('look_' + today.look), x: tx('twist_' + today.twist) }) + ' · ' : '') + tx('dailyNote') : tx('endlessNote');
     $('sTabs').replaceChildren(...(m === 'daily' ? ['day', 'yday'] : ['week', 'all']).map(b => { const x = el('button', '', tx('tab_' + b)); x.dataset.v = b; x.onclick = () => { boardTab = b; loadBoard(); }; return x; }));
-    if (!back) { $('sGo').textContent = tx('start'); show('sDone', false); } show('sSign', !ac().signed); show('join', false); show('room', false); show('hud', false); show('solo', true); $('solo').querySelector('.in').scrollTop = 0; mark(); loadBoard();
+    if (!back) { $('sGo').textContent = tx('start'); show('sDone', false); } paintSign(); show('join', false); show('room', false); show('hud', false); show('solo', true); $('solo').querySelector('.in').scrollTop = 0; mark(); loadBoard();
   }
   async function loadBoard() {
     for (const b of $('sTabs').children) { const on = b.dataset.v === boardTab; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
@@ -185,17 +185,61 @@ export function start(makeNet, cfg = {}) {
     setTimeout(() => { if (solo !== run) return; phase = 'done'; me = null; show('gline', false); show('hud', false); show('solo', true); show('sDone', true); $('solo').querySelector('.in').scrollTop = 0;
       $('sHead').textContent = crashed ? tx('crashedOut') : tx('yourScore'); $('sScore').textContent = nf(score); $('sGo').textContent = tx('playAgain'); paintModes(); }, 1400);
     $('sNote').textContent = score > was && was ? tx('newBest') : '';
-    const a = ac(); if (!a.signed || !a.uid) { show('sSign', true); return; }
+    pending = { run, body: { mode: run.mode, dn: run.dn, seed: run.seed, car: run.car, ins: tape.a, score, n: store.get('name', '') } };
+    if (!ac().signed || !ac().uid) { paintSign(); return; }
+    sendRun();
+  }
+  // the finished run to the server; kept until it's saved, so signing in after a run still puts it on the board
+  let pending = null;
+  async function sendRun() {
+    const P = pending, run = P && P.run, a = ac(); if (!P) return;
     $('sNote').textContent = tx('saving');
     try {
-      const r = await fetch(API + '/api/traffic/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uid: a.uid, token: a.token, mode: run.mode, dn: run.dn, seed: run.seed, car: run.car, ins: tape.a, score, n: store.get('name', '') }) });
+      const r = await fetch(API + '/api/traffic/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uid: a.uid, token: a.token, ...P.body }) });
       const j = await r.json(); if (solo !== run) return;
-      if (!j.saved) { show('sSign', j.why === 'signin'); $('sNote').textContent = j.why === 'signin' ? '' : tx('notSaved'); return; }
+      if (!j.saved) { if (j.why === 'signin') { try { localStorage.removeItem('hr-acct'); } catch (e) { } paintSign(); $('sNote').textContent = ''; } else $('sNote').textContent = tx('notSaved'); return; }
+      pending = null; show('sSign', false);
       const B = j.boards, first = run.mode === 'daily' ? ['day', B.day] : ['week', B.week];
       $('sNote').textContent = (j.score > (first[1].was || 0) && first[1].was ? tx('newBest') + ' ' : '') + tx('rankIs', { r: first[1].rank, b: tx('tab_' + first[0]) }) + (B.all ? ' · ' + tx('rankIs', { r: B.all.rank, b: tx('tab_all') }) : '');
       boardTab = first[0]; loadBoard();
     } catch (e) { if (solo === run) $('sNote').textContent = tx('notSaved'); }
   }
+  // ---- signing in with Google right here: the same account as the other Rush Games pages. Google's script is only
+  // fetched once the player taps our button, so opening the page tells Google nothing.
+  let authCfg = null, gsiP = null, gsiDrawn = false;
+  const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
+  function ids() {
+    let uid = '', token = ''; try { uid = localStorage.getItem('hr-uid') || ''; token = localStorage.getItem('hr-token') || ''; if (!uid) localStorage.setItem('hr-uid', uid = 'p_' + rnd(10)); if (!token) localStorage.setItem('hr-token', token = rnd(24)); } catch (e) { }
+    return { uid, token };
+  }
+  async function paintSign() {
+    const on = !ac().signed; show('sSign', on); if (!on) return;
+    if (!authCfg) { try { authCfg = await getJ('/api/auth/config?uid=' + encodeURIComponent(ac().uid)); } catch (e) { authCfg = { google: null }; } }
+    if (!authCfg.google) { $('gslot').replaceChildren(el('p', 'note', tx('signInHome'))); return; }
+    if (gsiDrawn) return; const b = el('button', 'gbtn'), g = el('span', 'g', 'G'); b.append(g, el('span', '', tx('gBtn'))); b.onclick = drawGsi; $('gslot').replaceChildren(b);
+  }
+  function loadGsi() {
+    return gsiP || (gsiP = new Promise((res, rej) => {
+      const sc2 = document.createElement('script'); sc2.src = 'https://accounts.google.com/gsi/client'; sc2.async = true;
+      sc2.onload = () => { try { window.google.accounts.id.initialize({ client_id: authCfg.google, callback: r => onCred(r, false) }); res(); } catch (e) { rej(e); } };
+      sc2.onerror = () => { gsiP = null; rej(new Error('gsi')); }; document.head.appendChild(sc2);
+    }));
+  }
+  async function drawGsi() {
+    const slot = $('gslot'); slot.replaceChildren(el('p', 'note', tx('boardLoading')));
+    try { await loadGsi(); } catch (e) { $('sSignMsg').textContent = tx('signFail'); gsiDrawn = false; paintSign(); return; }
+    slot.textContent = ''; gsiDrawn = true; window.google.accounts.id.renderButton(slot, { type: 'standard', theme: 'filled_black', size: 'large', text: 'signin_with', shape: 'pill', width: Math.min(360, Math.max(200, slot.clientWidth || 300)), locale: lang });
+  }
+  async function onCred(resp, confirm) {
+    $('sSignMsg').textContent = ''; const me0 = ids();
+    let r, j = null; try { r = await fetch(API + '/api/auth/google', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential: resp.credential, uid: me0.uid, token: me0.token, confirm: !!confirm }) }); j = await r.json(); } catch (e) { $('sSignMsg').textContent = tx('signFail'); return; }
+    if (r.status === 409 && j && j.need === 'switch') { const b = el('button', 'sm', tx('switchOk')); b.onclick = () => onCred(resp, true); $('sSignMsg').replaceChildren(el('span', '', tx('switchQ') + ' '), b); return; }
+    if (!r.ok) { $('sSignMsg').textContent = r.status === 409 ? tx('signTaken') : tx('signFail'); return; }
+    try { localStorage.setItem('hr-acct', JSON.stringify({ email: j.email || '' })); if (j.uid && j.uid !== me0.uid) { localStorage.setItem('hr-uid', j.uid); localStorage.setItem('hr-token', j.token); } } catch (e) { }
+    show('sSign', false); authCfg = null; gsiDrawn = false;
+    if (pending) sendRun(); else loadBoard();
+  }
+
   // ---- replays: watch a player's best run (play, pause, a slider, 2×) or race it as a ghost
   let view = null, ghosts = [], dragging = false, allIds = [];
   const runOf = r => r.mode === 'daily' ? { mode: 'daily', day: dailyOf(r.dn), car: r.car } : { mode: 'endless', seed: r.seed, car: r.car };

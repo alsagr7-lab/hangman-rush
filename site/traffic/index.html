@@ -55,7 +55,7 @@ h2.fr{margin-top:22px}
 #sTabs{grid-template-columns:1fr 1fr}
 #sBoard li{border-bottom:1px solid var(--line)}.play .rowb{display:grid;grid-template-columns:28px 16px 1fr auto;gap:10px;align-items:center;min-height:44px;width:100%}#sBoard li.note{display:block;color:var(--soft);border:0;padding-top:6px}
 #sBoard i{width:16px;height:16px;border-radius:50%}#sBoard .rk{font-weight:700;color:var(--soft)}#sBoard b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sBoard .sc{font-weight:900}#sBoard li.me{background:#fff3c4}
-#sMe{font-weight:700;margin-top:8px}#sMe:empty{display:none}#sSign{margin-top:12px;font-weight:700}#sSign a{color:var(--sign)}
+#sMe{font-weight:700;margin-top:8px}#sMe:empty{display:none}#sSign{margin-top:14px;background:#efe6d4;border-radius:14px;padding:12px 14px}#sSign>p:first-child{font-weight:700;margin-bottom:10px}#sSignMsg{margin-top:8px;font-weight:700;color:var(--bad)}#sSignMsg:empty{display:none}#sSignMsg .sm{margin-inline-start:6px;color:var(--ink)}
 body.solo #board{display:none}
 #solo{max-height:80%}
 #sBoard .acts{display:flex;gap:8px;padding:0 0 10px 38px}#sBoard .acts button{flex:1}#sBoard li.me .rowb{background:#fff3c4}#sBoard li.me{background:none}
@@ -68,4 +68,6 @@ body.replaying .pad{display:none}
 #sMany{margin-top:8px}#sMany:not(:has(button:not([hidden]))){display:none}
 #join .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}#langb{flex:none;margin-top:2px}
 .play .mode#mMulti{background:#efe6d4;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}.play .mode#mMulti.on{box-shadow:inset 0 0 0 3px var(--ink)}
+.play .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;border-radius:999px;background:#15130f;color:#fff;font-weight:700;text-align:center}.gbtn .g{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#4285f4;font-weight:900}
+#gslot{min-height:48px;display:flex;justify-content:center}
 </style></head><body><script src="/shared/config.js"></script><script src="/traffic/play.js"></script></body></html>
