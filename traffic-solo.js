@@ -16,10 +16,26 @@ const store = require("./store");
 const ident = require("./ident");
 const auth = require("./auth");
 const R = require("./site/shared/rules");
+const { Worker } = require("worker_threads");
+const path = require("path");
 
 let S = null, loading = null;
 const load = () => loading || (loading = import("./traffic/shared/solo.mjs").then(m => (S = m)));
 const withLock = ident.locker();
+// one background thread re-drives runs, one at a time; a run that takes too long is refused rather than waited on
+let worker = null, nextId = 1; const waiting = new Map();
+function startWorker() {
+  worker = new Worker(path.join(__dirname, "traffic-replay-worker.mjs"));
+  worker.on("message", ({ id, r }) => { const w = waiting.get(id); if (w) { clearTimeout(w.timer); waiting.delete(id); w.done(r); } });
+  const fail = e => { console.error("Traffic replay worker stopped:", e && e.message); for (const w of waiting.values()) { clearTimeout(w.timer); w.done({ ok: false, why: "busy" }); } waiting.clear(); worker = null; };
+  worker.on("error", fail); worker.on("exit", c => { if (worker) fail(new Error("exit " + c)); });
+  worker.unref();
+}
+function replayAway(run, ins) {
+  if (waiting.size >= 20) return Promise.resolve({ ok: false, why: "busy" });
+  if (!worker) startWorker();
+  return new Promise(done => { const id = nextId++, timer = setTimeout(() => { waiting.delete(id); done({ ok: false, why: "busy" }); }, 15000); waiting.set(id, { done, timer }); worker.postMessage({ id, run, ins }); });
+}
 const TOP = 50, KEEP_ALL = 2000;
 const dayKeyOf = dn => R.dayKey(dn);
 
@@ -109,8 +125,8 @@ async function handle(req, res, url, { send, readJson, readBody, ip }, limits) {
       if (!Number.isInteger(seed) || seed < 1 || seed > 2147483646) { send(res, 400, { error: "Bad seed" }); return true; }
       run = { mode, seed, car: body.car };
     }
-    const r = S.replay(run, body.ins);
-    if (!r.ok) { send(res, 400, { error: "That run couldn't be checked", why: r.why }); return true; }
+    const r = await replayAway(run, body.ins);
+    if (!r.ok) { send(res, r.why === "busy" ? 503 : 400, { error: r.why === "busy" ? "Too busy to check that run. Try again in a minute." : "That run couldn't be checked", why: r.why }); return true; }
     if (Number(body.score) !== r.score) console.warn(`Traffic: a ${mode} run replayed to ${r.score}, the page said ${Number(body.score)}`);
     const who = await nameOf(uid, body.n), row = { ...who, s: r.score, car: S.CARS_OK(body.car), at: now };
     const out = { saved: true, score: r.score, boards: {} };
