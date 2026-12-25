@@ -52,6 +52,34 @@ const AR = {
   crashTag: 'حادث', combo: 'كومبو x{m}', kmh: '{v} كم/س', crashedTag: '، حادث', comboTag: '، كومبو x{m}', qrSoon: 'رمز المسح يطلع هنا لما تكون اللعبة أونلاين', yourSite: 'موقعك'
 };
 // what each car is like, by id
+// the Daily Run and Endless
+Object.assign(EN, {
+  dailyRun: 'Daily Run', endless: 'Endless', dailyNote: "2 minutes on today's road. The same road for everyone.", endlessNote: '3 lives. The traffic gets busier the longer you last.',
+  todayIs: 'Today: {p} · {x}', dailyOff: "Getting today's road…", withFriends: 'Play with friends', yourBest: 'Your best: {v}', back: 'Back', board: 'Leaderboard',
+  tab_day: 'Today', tab_yday: 'Yesterday', tab_week: 'This week', tab_all: 'All time', noRuns: 'No runs yet. Be the first.', youRank: 'You: #{r} · {v}', boardLoading: 'Loading…', boardOff: "The leaderboard isn't loading. Try again soon.",
+  signIn: 'Sign in on Rush Games to get on the leaderboards.', signInBtn: 'Sign in', playAgain: 'Play again', newBest: 'New best!', rankIs: '#{r} on {b}', saving: 'Checking your run…',
+  notSaved: "Couldn't save this run.", crashedOut: 'Three crashes. Run over.', timeUp: "Time's up", runOver: 'Run over', lives: 'Lives',
+  look_najd: 'Najd', look_sarawat: 'Sarawat Mountains', look_tihama: 'Tihama', look_fog: 'Fog over Al Baha', look_najran: 'Najran', look_khamis: 'Khamis Mushait', look_steppe: 'Northern Plains',
+  look_jouf: 'Al Jouf', look_nafud: 'The Nafud', look_lawz: 'Jabal al-Lawz', look_gulf: 'Gulf Coast', look_industry: 'Jubail Industrial', look_oasis: 'Al-Ahsa Oasis', look_port: 'Dammam Port',
+  look_alula: 'AlUla', look_redsea: 'Red Sea Coast', look_hada: 'Al Hada', look_night: 'Riyadh at Night', look_najdtown: 'Old Najd Town', look_ghada: 'Ghada Sands', look_farms: 'Al Kharj Farms',
+  look_qassim: 'Qassim', look_capital: 'Riyadh',
+  raceTop: 'Race the top 5 ghosts', addGhost: 'Add as a ghost', dropGhost: 'Remove the ghost', racingN: 'Racing {n} ghosts: {names}', aheadOf: 'Ahead of {n} of {of} ghosts', watchAll: 'Watch everyone together', watchingAll: '{n} runs · following {who} ({v}) · tap a side to switch', watch: 'Watch replay', raceGhost: 'Race the ghost', replayOf: "{n}'s run · {v}", racing: 'Racing the ghost of {n} ({v})', ghostIs: 'Ghost {n}: {v}', noReplay: "That replay isn't available.", pause: 'Pause', play: 'Play', seek: 'Move through the run', close: 'Close',
+  twist_normal: 'normal traffic', twist_rush: 'rush hour', twist_light: 'empty highway', twist_trucks: 'truck day', twist_swerve: 'lane changers'
+});
+Object.assign(AR, {
+  dailyRun: 'تحدي اليوم', endless: 'بلا نهاية', dailyNote: 'دقيقتين على طريق اليوم. نفس الطريق للكل.', endlessNote: '3 أرواح. الزحمة تزيد كل ما طوّلت.',
+  todayIs: 'اليوم: {p} · {x}', dailyOff: 'نجهّز طريق اليوم…', withFriends: 'العب مع أصحابك', yourBest: 'أفضل نتيجة لك: {v}', back: 'رجوع', board: 'لوحة الصدارة',
+  tab_day: 'اليوم', tab_yday: 'أمس', tab_week: 'هالأسبوع', tab_all: 'كل الأوقات', noRuns: 'ما فيه أحد للحين. خلك أول واحد.', youRank: 'أنت: #{r} · {v}', boardLoading: 'نحمّل…', boardOff: 'لوحة الصدارة ما تحمّلت. جرّب بعد شوي.',
+  signIn: 'سجّل دخولك في ألعاب رش عشان تدخل لوحة الصدارة.', signInBtn: 'سجّل دخول', playAgain: 'العب مرة ثانية', newBest: 'أفضل نتيجة جديدة!', rankIs: '#{r} في {b}', saving: 'نتحقق من جولتك…',
+  notSaved: 'ما قدرنا نحفظ الجولة.', crashedOut: 'ثلاث حوادث. خلصت الجولة.', timeUp: 'خلص الوقت', runOver: 'خلصت الجولة', lives: 'الأرواح',
+  look_najd: 'نجد', look_sarawat: 'جبال السروات', look_tihama: 'تهامة', look_fog: 'ضباب الباحة', look_najran: 'نجران', look_khamis: 'خميس مشيط', look_steppe: 'سهول الشمال',
+  look_jouf: 'الجوف', look_nafud: 'النفود', look_lawz: 'جبل اللوز', look_gulf: 'ساحل الخليج', look_industry: 'الجبيل الصناعية', look_oasis: 'واحة الأحساء', look_port: 'ميناء الدمام',
+  look_alula: 'العلا', look_redsea: 'ساحل البحر الأحمر', look_hada: 'الهدا', look_night: 'الرياض بالليل', look_najdtown: 'بلدة نجدية قديمة', look_ghada: 'رمال الغضا', look_farms: 'مزارع الخرج',
+  look_qassim: 'القصيم', look_capital: 'الرياض',
+  raceTop: 'سابق أشباح أفضل 5', addGhost: 'أضفه كشبح', dropGhost: 'شيل الشبح', racingN: 'تسابق {n} أشباح: {names}', aheadOf: 'متقدم على {n} من {of} أشباح', watchAll: 'شاهد الكل مع بعض', watchingAll: '{n} جولات · تتابع {who} ({v}) · اضغط على جنب عشان تبدّل', watch: 'شاهد الإعادة', raceGhost: 'سابق الشبح', replayOf: 'جولة {n} · {v}', racing: 'تسابق شبح {n} ({v})', ghostIs: 'شبح {n}: {v}', noReplay: 'الإعادة مو متوفرة.', pause: 'إيقاف', play: 'تشغيل', seek: 'تنقّل في الجولة', close: 'إغلاق',
+  twist_normal: 'زحمة عادية', twist_rush: 'ساعة الذروة', twist_light: 'طريق فاضي', twist_trucks: 'يوم الشاحنات', twist_swerve: 'سيارات تغيّر مساراتها'
+});
+
 const NOTE = {
   en: { dhib: 'Good at everything', namir: 'Darts between lanes', jamal: 'Slow, but shrugs off scrapes', mawj: 'Quick hands, good speed', barq: 'Fastest, but turns late', asil: 'Fast, asks for care' },
   ar: { dhib: 'زين في كل شي', namir: 'يتنقل بين المسارات بسرعة', jamal: 'بطيء، بس ما تهزه الحكّات', mawj: 'خفيف اليد وسرعته زينة', barq: 'الأسرع، بس يلف متأخر', asil: 'سريع، يبي انتباه' }
