@@ -41,7 +41,7 @@ const HTML = () => `
 <section id="solo" class="panel" hidden><div class="in">
   <div class="head"><button id="sBack" class="sm">${tx('back')}</button><button id="snd2" class="sm"></button></div>
   <h1 id="sTitle"></h1><p id="sSub"></p>
-  <div id="sDone" hidden><p id="sHead"></p><p id="sScore"></p><p id="sNote" aria-live="polite"></p><button class="sm" id="sWatch" hidden>${tx('watchMine')}</button></div>
+  <div id="sDone" hidden><p id="sHead"></p><p id="sScore"></p><p id="sNote" aria-live="polite"></p><div class="acts2"><button class="sm" id="sShare" hidden>${tx('share')}</button><button class="sm" id="sWatch" hidden>${tx('watchMine')}</button></div></div>
   <div id="sSign" hidden><p>${tx('signIn')}</p><div id="gslot"></div><p id="sSignMsg" aria-live="polite"></p></div>
   <h2>${tx('yourCar')}</h2><div id="scars" role="radiogroup" aria-label="${tx('yourCar')}"></div>
   <h2>${tx('board')}</h2><div class="pick" id="sTabs"></div><div class="pick" id="sMany"><button id="sAll" hidden>${tx('watchAll')}</button><button id="sTop" hidden>${tx('raceTop')}</button></div><ol id="sBoard"></ol><p id="sMe"></p>
@@ -148,7 +148,7 @@ export function start(makeNet, cfg = {}) {
     if (m === 'daily' && today) { const d = dailyOf(today.dn); sc.setLook(d.look); tr = new Solo({ mode: 'daily', day: d, car }).tr; } else { sc.setLook(null); tr = new Solo({ mode: 'endless', seed: 7, car }).tr; }
     $('sTitle').textContent = tx(m === 'daily' ? 'dailyRun' : 'endless'); $('sSub').textContent = m === 'daily' ? (today ? tx('todayIs', { p: tx('look_' + today.look), x: tx('twist_' + today.twist) }) + ' · ' : '') + tx('dailyNote') : tx('endlessNote');
     $('sTabs').replaceChildren(...(m === 'daily' ? ['day', 'yday'] : ['week', 'all']).map(b => { const x = el('button', '', tx('tab_' + b)); x.dataset.v = b; x.onclick = () => { boardTab = b; loadBoard(); }; return x; }));
-    if (!back) { $('sGo').textContent = tx('start'); show('sDone', false); show('sWatch', false); } paintSign(); show('join', false); show('room', false); show('hud', false); show('solo', true); $('solo').querySelector('.in').scrollTop = 0; mark(); loadBoard();
+    if (!back) { $('sGo').textContent = tx('start'); show('sDone', false); show('sWatch', false); show('sShare', false); } paintSign(); show('join', false); show('room', false); show('hud', false); show('solo', true); $('solo').querySelector('.in').scrollTop = 0; mark(); loadBoard();
   }
   async function loadBoard() {
     for (const b of $('sTabs').children) { const on = b.dataset.v === boardTab; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
@@ -185,13 +185,21 @@ export function start(makeNet, cfg = {}) {
     setTimeout(() => { if (solo !== run) return; phase = 'done'; me = null; show('gline', false); show('hud', false); show('solo', true); show('sDone', true); $('solo').querySelector('.in').scrollTop = 0;
       $('sHead').textContent = crashed ? tx('crashedOut') : tx('yourScore'); $('sScore').textContent = nf(score); $('sGo').textContent = tx('playAgain'); paintModes(); }, 1400);
     $('sNote').textContent = score > was && was ? tx('newBest') : '';
-    const body = { mode: run.mode, dn: run.dn, seed: run.seed, car: run.car, ins: tape.a, score, n: store.get('name', '') }; lastBody = body; keepUnsent(body); show('sWatch', true);
+    const body = { mode: run.mode, dn: run.dn, seed: run.seed, car: run.car, ins: tape.a, score, n: store.get('name', '') }; lastBody = body; keepUnsent(body); show('sWatch', true); show('sShare', true); shareInfo = { mode: run.mode, score, t: run.t, rank: 0, b: '' };
     if (!ac().signed || !ac().uid) { paintSign(); return; }
     sendRun(body, run);
   }
   // Every finished run is kept on this device (the best per mode; the Daily Run only for its day) until the server has
   // it, so a guest who signs in later, here or on another Rush Games page, still gets its points and replay.
-  let lastBody = null;
+  let lastBody = null, shareInfo = null;
+  // share the score: the phone's share sheet, or copied where there is none
+  async function shareScore() {
+    const I = shareInfo; if (!I) return; const url = location.origin + '/traffic/', rank = I.rank ? tx('shareRank', { r: I.rank, b: tx('tab_' + I.b) }) : '';
+    const text = I.mode === 'daily' ? tx('shareDaily', { p: today ? tx('look_' + today.look) : '', x: today ? tx('twist_' + today.twist) : '', v: nf(I.score), rank })
+      : tx('shareEndless', { v: nf(I.score), t: Math.floor(I.t / 60) + ':' + String(Math.floor(I.t % 60)).padStart(2, '0'), rank });
+    try { if (navigator.share) { await navigator.share({ text: text + '\n' + url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(text + '\n' + url); $('sShare').textContent = tx('copied'); setTimeout(() => { $('sShare').textContent = tx('share'); }, 2000); } catch (e) { }
+  }
   const unsent = () => { try { const u = JSON.parse(localStorage.getItem('trs-unsent') || '{}'); return u && typeof u === 'object' ? u : {}; } catch (e) { return {}; } };
   const putUnsent = u => { try { localStorage.setItem('trs-unsent', JSON.stringify(u)); } catch (e) { } };
   function keepUnsent(b) { const u = unsent(), o = u[b.mode]; if (!o || (b.mode === 'daily' && o.dn !== b.dn) || b.score > o.score) { u[b.mode] = b; putUnsent(u); } }
@@ -210,7 +218,7 @@ export function start(makeNet, cfg = {}) {
     if (!j) { $('sNote').textContent = tx('notSaved'); return; }
     if (!j.saved) { if (j.why === 'signin') { paintSign(); $('sNote').textContent = ''; } else $('sNote').textContent = tx('notSaved'); return; }
     show('sSign', false);
-    const B = j.boards, first = run.mode === 'daily' ? ['day', B.day] : ['week', B.week];
+    const B = j.boards, first = run.mode === 'daily' ? ['day', B.day] : ['week', B.week]; if (shareInfo && shareInfo.score === j.score) { shareInfo.rank = first[1].rank; shareInfo.b = first[0]; }
     $('sNote').textContent = (j.score > (first[1].was || 0) && first[1].was ? tx('newBest') + ' ' : '') + tx('rankIs', { r: first[1].rank, b: tx('tab_' + first[0]) }) + (B.all ? ' · ' + tx('rankIs', { r: B.all.rank, b: tx('tab_all') }) : '');
     boardTab = first[0]; loadBoard();
   }
@@ -301,7 +309,7 @@ export function start(makeNet, cfg = {}) {
     let ahead = 0; const my = me ? me.score : 0, L = ghosts.map(g => { const o = trackAt(g.T, Math.max(0, t), g.M); if (my > o.score) ahead++; return { n: 'gh:' + g.id + g.car, name: g.name, car: g.car, color: g.c, s: o.s, d: o.d, v: o.v, vd: o.vd, steer: o.steer, spin: o.spin, ghost: 0, brake: o.brake, see: 1, score: Math.round(o.score) }; });
     $('gline').textContent = L.length === 1 ? tx('ghostIs', { n: L[0].name, v: nf(L[0].score) }) : tx('aheadOf', { n: ahead, of: L.length }); return L;
   }
-  $('sAll').onclick = () => watchRun(boardTab, allIds);
+  $('sAll').onclick = () => watchRun(boardTab, allIds); $('sShare').onclick = shareScore;
   $('sWatch').onclick = () => { const b = lastBody; if (!b) return; const r = { ...b, s: b.score, n: tx('you'), c: COLORS[0] }; watchRun('', [], { r, T: trackOf(runOf(r), b.ins), id: 'mine' }); }; $('sTop').onclick = raceTop;
   $('sGhostX').onclick = () => { ghosts = []; paintGhosts(); loadBoard(); };
   // rooms with friends sit behind Multiplayer (open straight away when the link has a room code)
