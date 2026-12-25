@@ -63,7 +63,7 @@ Object.assign(EN, {
   look_jouf: 'Al Jouf', look_nafud: 'The Nafud', look_lawz: 'Jabal al-Lawz', look_gulf: 'Gulf Coast', look_industry: 'Jubail Industrial', look_oasis: 'Al-Ahsa Oasis', look_port: 'Dammam Port',
   look_alula: 'AlUla', look_redsea: 'Red Sea Coast', look_hada: 'Al Hada', look_night: 'Riyadh at Night', look_najdtown: 'Old Najd Town', look_ghada: 'Ghada Sands', look_farms: 'Al Kharj Farms',
   look_qassim: 'Qassim', look_capital: 'Riyadh',
-  raceTop: 'Race the top 5 ghosts', addGhost: 'Add as a ghost', dropGhost: 'Remove the ghost', racingN: 'Racing {n} ghosts: {names}', aheadOf: 'Ahead of {n} of {of} ghosts', watchAll: 'Watch everyone together', watchingAll: '{n} runs · following {who} ({v}) · tap a side to switch', watch: 'Watch replay', raceGhost: 'Race the ghost', replayOf: "{n}'s run · {v}", racing: 'Racing the ghost of {n} ({v})', ghostIs: 'Ghost {n}: {v}', noReplay: "That replay isn't available.", pause: 'Pause', play: 'Play', seek: 'Move through the run', close: 'Close',
+  watchMine: 'Watch your run', yourRun: 'Your run · {v}', you: 'You', raceTop: 'Race the top 5 ghosts', addGhost: 'Add as a ghost', dropGhost: 'Remove the ghost', racingN: 'Racing {n} ghosts: {names}', aheadOf: 'Ahead of {n} of {of} ghosts', watchAll: 'Watch everyone together', watchingAll: '{n} runs · following {who} ({v}) · tap a side to switch', watch: 'Watch replay', raceGhost: 'Race the ghost', replayOf: "{n}'s run · {v}", racing: 'Racing the ghost of {n} ({v})', ghostIs: 'Ghost {n}: {v}', noReplay: "That replay isn't available.", pause: 'Pause', play: 'Play', seek: 'Move through the run', close: 'Close',
   twist_normal: 'normal traffic', twist_rush: 'rush hour', twist_light: 'empty highway', twist_trucks: 'truck day', twist_swerve: 'lane changers'
 });
 Object.assign(AR, {
@@ -76,7 +76,7 @@ Object.assign(AR, {
   look_jouf: 'الجوف', look_nafud: 'النفود', look_lawz: 'جبل اللوز', look_gulf: 'ساحل الخليج', look_industry: 'الجبيل الصناعية', look_oasis: 'واحة الأحساء', look_port: 'ميناء الدمام',
   look_alula: 'العلا', look_redsea: 'ساحل البحر الأحمر', look_hada: 'الهدا', look_night: 'الرياض بالليل', look_najdtown: 'بلدة نجدية قديمة', look_ghada: 'رمال الغضا', look_farms: 'مزارع الخرج',
   look_qassim: 'القصيم', look_capital: 'الرياض',
-  raceTop: 'سابق أشباح أفضل 5', addGhost: 'أضفه كشبح', dropGhost: 'شيل الشبح', racingN: 'تسابق {n} أشباح: {names}', aheadOf: 'متقدم على {n} من {of} أشباح', watchAll: 'شاهد الكل مع بعض', watchingAll: '{n} جولات · تتابع {who} ({v}) · اضغط على جنب عشان تبدّل', watch: 'شاهد الإعادة', raceGhost: 'سابق الشبح', replayOf: 'جولة {n} · {v}', racing: 'تسابق شبح {n} ({v})', ghostIs: 'شبح {n}: {v}', noReplay: 'الإعادة مو متوفرة.', pause: 'إيقاف', play: 'تشغيل', seek: 'تنقّل في الجولة', close: 'إغلاق',
+  watchMine: 'شاهد جولتك', yourRun: 'جولتك · {v}', you: 'أنت', raceTop: 'سابق أشباح أفضل 5', addGhost: 'أضفه كشبح', dropGhost: 'شيل الشبح', racingN: 'تسابق {n} أشباح: {names}', aheadOf: 'متقدم على {n} من {of} أشباح', watchAll: 'شاهد الكل مع بعض', watchingAll: '{n} جولات · تتابع {who} ({v}) · اضغط على جنب عشان تبدّل', watch: 'شاهد الإعادة', raceGhost: 'سابق الشبح', replayOf: 'جولة {n} · {v}', racing: 'تسابق شبح {n} ({v})', ghostIs: 'شبح {n}: {v}', noReplay: 'الإعادة مو متوفرة.', pause: 'إيقاف', play: 'تشغيل', seek: 'تنقّل في الجولة', close: 'إغلاق',
   twist_normal: 'زحمة عادية', twist_rush: 'ساعة الذروة', twist_light: 'طريق فاضي', twist_trucks: 'يوم الشاحنات', twist_swerve: 'سيارات تغيّر مساراتها'
 });
 
