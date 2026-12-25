@@ -63,3 +63,6 @@ body.replaying .pad{display:none}
 .play .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;border-radius:999px;background:#15130f;color:#fff;font-weight:700;text-align:center}.gbtn .g{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#4285f4;font-weight:900}
 #gslot{min-height:48px;display:flex;justify-content:center}
 #sWatch{margin-top:8px}
+#big.word{font-size:min(19vw,26vh);white-space:nowrap}
+.play .pick button{white-space:nowrap;padding:0 4px;font-size:clamp(13.5px,3.9vw,16px)}
+#room[dir=rtl] #psecs{grid-template-columns:repeat(2,1fr)}

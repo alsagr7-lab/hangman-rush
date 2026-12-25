@@ -19,7 +19,7 @@ const HTML = () => `
   <div id="left" class="pad"><svg viewBox="0 0 40 40"><path d="M25 8 12 20l13 12"/></svg></div><div id="right" class="pad"><svg viewBox="0 0 40 40"><path d="M15 8l13 12-13 12"/></svg></div>
 </div>
 <div id="big" hidden></div>
-<div id="wbar" hidden><b id="wwho"></b><div class="row"><button id="wplay" class="sm" aria-label="${tx('pause')}">❚❚</button><input id="wslide" type="range" min="0" max="1000" value="0" aria-label="${tx('seek')}"><span id="wtime">0:00</span><button id="wspeed" class="sm">1×</button><button id="wclose" class="sm" aria-label="${tx('close')}">✕</button></div></div>
+<div id="wbar" hidden><b id="wwho"></b><div class="row"><button id="wplay" class="sm" aria-label="${tx('pause')}">❚❚</button><input id="wslide" type="range" min="0" max="1000" value="0" aria-label="${tx('seek')}"><span id="wtime">0:00</span><button id="wspeed" class="sm">1×</button><button id="wclose" class="sm" aria-label="${tx('closeBtn')}">✕</button></div></div>
 <section id="join" class="panel"><div class="in">
   <div class="top"><h1>${tx('title')}</h1><button id="langb" class="sm" lang="${lang === 'ar' ? 'en' : 'ar'}">${lang === 'ar' ? 'English' : 'العربية'}</button></div>
   <div id="modes"><button class="mode" id="mDaily"><b>${tx('dailyRun')}</b><span id="dInfo">${tx('dailyOff')}</span><small>${tx('dailyNote')}</small><em id="dBest"></em></button>
@@ -129,7 +129,7 @@ export function start(makeNet, cfg = {}) {
   function hud(t, list, dt, M = me) { // M: whose numbers are shown (you, or the driver you're watching)
     const SV = phase === 'replay' ? view : phase === 'solo' ? solo : null, secs = SV ? (SV.mode === 'daily' ? DAILY_SECS : 0) : room.opt.secs, left = Math.max(0, secs - Math.max(0, t)), q = secs ? Math.ceil(left) : 1, lv = SV && !secs ? Math.max(0, LIVES - (M.crashes || 0)) : 0; $('clock').textContent = secs ? Math.floor(q / 60) + ':' + String(q % 60).padStart(2, '0') : '♥'.repeat(lv) + '♡'.repeat(LIVES - lv); $('clock').classList.toggle('low', q <= 10); $('score').textContent = nf(M.score); $('kmh').firstChild.textContent = Math.round(M.v * 3.6);
     show('combo', M.pend > 1); if (M.pend > 1) { $('cm').textContent = 'x' + (M.mult.toFixed(1).replace('.0', '')); $('cp').textContent = nf(M.pend); $('cb').style.width = Math.min(100, (M.hold || 0) / 3.5 * 100) + '%'; $('combo').classList.toggle('with', M.convoy > 0); }
-    if ((noteT -= dt) < 0 && $('note').textContent) $('note').textContent = ''; const n = t < 0 ? String(Math.ceil(-t)) : t < .8 ? tx('go') : q <= 0 ? tx('time') : ''; if (n !== lastCount) { lastCount = n; show('big', !!n); $('big').textContent = n; if (n) snd.tone([n === tx('go') ? 880 : n === tx('time') ? 392 : 440], .12, .3); }
+    if ((noteT -= dt) < 0 && $('note').textContent) $('note').textContent = ''; const n = t < 0 ? String(Math.ceil(-t)) : t < .8 ? tx('go') : q <= 0 ? tx('time') : ''; if (n !== lastCount) { lastCount = n; show('big', !!n); $('big').textContent = n; $('big').classList.toggle('word', n.length > 2); if (n) snd.tone([n === tx('go') ? 880 : n === tx('time') ? 392 : 440], .12, .3); }
     if ((miniT -= dt) < 0) { miniT = .2; map(list); const L = list.map(p => ({ ...p })).sort((a, b) => b.score - a.score); $('board').replaceChildren(...L.map(p => { const l = el('li', p.me ? 'me' : ''), d = el('i'), g = Math.round(p.s - M.s); d.style.background = p.color; l.append(d, el('b', '', p.name), el('span', '', nf(p.score)), el('small', '', p.me || !me ? '' : Math.abs(g) < 8 ? tx('beside') : tx(g > 0 ? 'ahead' : 'back', { m: Math.abs(g) }))); return l; })); }
   }
 
