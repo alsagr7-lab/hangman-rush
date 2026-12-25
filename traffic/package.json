@@ -1,0 +1,8 @@
+{
+  "name": "traffic-rush-build",
+  "private": true,
+  "type": "module",
+  "description": "Builds Traffic Rush's pages into site/traffic/ (npm install, then npm run build). The game server doesn't need any of this.",
+  "scripts": { "build": "node build.mjs", "check": "node checks/traffic.mjs" },
+  "devDependencies": { "@fontsource/kufam": "5.3.1", "esbuild": "0.28.2", "qrcode-generator": "1.4.4", "three": "0.180.0" }
+}

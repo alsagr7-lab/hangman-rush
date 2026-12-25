@@ -23,6 +23,7 @@ const move = require("./move");
 const reports = require("./reports");
 const discord = require("./discord");
 const clips = require("./clips");
+const traffic = require("./traffic-server");
 // while moving servers (MOVE_MODE=readonly) every database write does nothing; see move.js
 move.guard(store, ["put", "tPut", "hPut", "hSetData", "hDel", "seenMark", "seenPrune", "wordsPut", "wordsDel", "wordsPurge", "wordsPurgeValid", "archivePut", "ipAdd", "metaPut", "metaPruneBefore", "acctPut"]);
 // pages are served as single files with the shared styles and scripts written in (see scripts/build-site.js)
@@ -137,7 +138,9 @@ const server = http.createServer(async (req, res) => {
       }
       // the font files never change (a new version gets a new name), so browsers keep them for a year
       const cache = decoded.startsWith("/fonts/") ? "public, max-age=31536000, immutable" : "no-cache";
-      res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream", "Cache-Control": cache, ...SECURE });
+      // Traffic Rush's pages open inside the party page, so they may be framed by this site (and only by it)
+      const frame = decoded.startsWith("/traffic/") ? { "Content-Security-Policy": "frame-ancestors 'self'", "X-Frame-Options": "SAMEORIGIN" } : {};
+      res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream", "Cache-Control": cache, ...SECURE, ...frame });
       res.end(buf);
     });
   } catch (e) {
@@ -211,7 +214,19 @@ const DISCORD_ORIGIN = process.env.DISCORD_APP_ID ? `https://${process.env.DISCO
 const DISCORD_WS_MAX = Math.max(WS_PER_IP, Number(process.env.DISCORD_WS_MAX) || 1500);
 const viaDiscord = req => !!DISCORD_ORIGIN && (req.headers.origin === DISCORD_ORIGIN || /(^|\.)discordsays\.com$/.test(String(req.headers["cf-worker"] || "")));
 const wsByIp = new Map(); // ip -> open connections
-const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 32 * 1024 });
+// Two kinds of live connection share this server, so each upgrade is handed to its own: /ws for the rooms (parties,
+// game rooms, Harf rooms), /traffic/ws for Traffic Rush's races (traffic-server.js). A second server attached to the
+// same port with its own path would turn the other's connections away, hence one router here.
+const wss = new WebSocketServer({ noServer: true, maxPayload: 32 * 1024 });
+server.on("upgrade", (req, socket, head) => {
+  const p = String(req.url || "").split("?")[0];
+  if (p === "/ws") wss.handleUpgrade(req, socket, head, ws => wss.emit("connection", ws, req));
+  else if (p === "/traffic/ws") traffic.handleUpgrade(req, socket, head);
+  else { try { socket.end("HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n"); } catch {} socket.destroy(); }
+});
+// a party is live while its big screen is in the party's lobby room
+const partyLiveNow = code => { const r = rooms.get("pt-" + String(code).toLowerCase()); return !!r && [...r.values()].some(v => v.presence && v.presence.tv === 1); };
+traffic.attach(partyLiveNow, req => (viaDiscord(req) ? "discord" : limits.clientIp(req)));
 wss.on("connection", (ws, req) => {
   const dc = viaDiscord(req), ip = dc ? "discord" : limits.clientIp(req);
   const n = (wsByIp.get(ip) || 0) + 1;
