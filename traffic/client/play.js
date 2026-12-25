@@ -42,7 +42,7 @@ const HTML = () => `
   <h1 id="sTitle"></h1><p id="sSub"></p>
   <div id="sDone" hidden><p id="sHead"></p><p id="sScore"></p><p id="sNote" aria-live="polite"></p></div>
   <h2>${tx('yourCar')}</h2><div id="scars" role="radiogroup" aria-label="${tx('yourCar')}"></div>
-  <h2>${tx('board')}</h2><div class="pick" id="sTabs"></div><button class="alt" id="sAll" hidden>${tx('watchAll')}</button><ol id="sBoard"></ol><p id="sMe"></p>
+  <h2>${tx('board')}</h2><div class="pick" id="sTabs"></div><div class="pick" id="sMany"><button id="sAll" hidden>${tx('watchAll')}</button><button id="sTop" hidden>${tx('raceTop')}</button></div><ol id="sBoard"></ol><p id="sMe"></p>
   <p id="sGhost" hidden><span id="sGhostT"></span> <button id="sGhostX" class="sm">✕</button></p>
   <p id="sSign" hidden>${tx('signIn')} <a href="/">${tx('signInBtn')}</a></p>
 </div><div class="dock"><button class="go" id="sGo">${tx('start')}</button></div></section>
@@ -143,7 +143,7 @@ export function start(makeNet, cfg = {}) {
     const d = today && store.get('best.d.' + today.key, 0), e = store.get('best.e', 0); $('dBest').textContent = d ? tx('yourBest', { v: nf(d) }) : ''; $('eBest').textContent = e ? tx('yourBest', { v: nf(e) }) : '';
   }
   function openSolo(m, back) {
-    if (m !== soloMode && !back) { ghost = null; show('sGhost', false); } soloMode = m; boardTab = m === 'daily' ? 'day' : 'week'; phase = 'menu'; me = null; solo = null; document.body.classList.add('solo');
+    if (m !== soloMode && !back) { ghosts = []; paintGhosts(); } soloMode = m; boardTab = m === 'daily' ? 'day' : 'week'; phase = 'menu'; me = null; solo = null; document.body.classList.add('solo');
     if (m === 'daily' && today) { const d = dailyOf(today.dn); sc.setLook(d.look); tr = new Solo({ mode: 'daily', day: d, car }).tr; } else { sc.setLook(null); tr = new Solo({ mode: 'endless', seed: 7, car }).tr; }
     $('sTitle').textContent = tx(m === 'daily' ? 'dailyRun' : 'endless'); $('sSub').textContent = m === 'daily' ? (today ? tx('todayIs', { p: tx('look_' + today.look), x: tx('twist_' + today.twist) }) + ' · ' : '') + tx('dailyNote') : tx('endlessNote');
     $('sTabs').replaceChildren(...(m === 'daily' ? ['day', 'yday'] : ['week', 'all']).map(b => { const x = el('button', '', tx('tab_' + b)); x.dataset.v = b; x.onclick = () => { boardTab = b; loadBoard(); }; return x; }));
@@ -156,19 +156,19 @@ export function start(makeNet, cfg = {}) {
     if (n !== boardReq) return;
     const b0 = boardTab, rowOf = r => { const l = el('li', r.id === a.uid ? 'me' : ''), d = el('i'), top = el('button', 'rowb'); d.style.background = r.c; top.append(el('span', 'rk', String(r.rank)), d, el('b', '', r.n), el('span', 'sc', nf(r.s))); top.setAttribute('aria-expanded', 'false');
       const acts = el('div', 'acts'); acts.hidden = true; const w = el('button', 'sm', tx('watch')); w.onclick = () => watchRun(b0, r.id); acts.append(w);
-      if (b0 === 'day') { const g = el('button', 'sm', tx('raceGhost')); g.onclick = () => raceGhost(b0, r.id); acts.append(g); }
+      if (b0 === 'day') { const g = el('button', 'sm', tx(ghosts.some(x => x.id === r.id) ? 'dropGhost' : 'addGhost')); g.onclick = async () => { g.disabled = true; await toggleGhost(r.id); g.disabled = false; g.textContent = tx(ghosts.some(x => x.id === r.id) ? 'dropGhost' : 'addGhost'); }; acts.append(g); }
       top.onclick = () => { const open = acts.hidden; for (const x of $('sBoard').querySelectorAll('.acts')) x.hidden = true; for (const x of $('sBoard').querySelectorAll('.rowb')) x.setAttribute('aria-expanded', 'false'); acts.hidden = !open; top.setAttribute('aria-expanded', String(open)); };
       l.append(top, acts); return l; };
     $('sBoard').replaceChildren(...(j.rows.length ? j.rows.slice(0, 10).map(rowOf) : [el('li', 'note', tx('noRuns'))]));
-    show('sAll', b0 === 'yday' && j.rows.length > 1); allIds = j.rows.slice(0, 10).map(r => r.id);
+    show('sAll', (b0 === 'day' || b0 === 'yday') && j.rows.length > 1); show('sTop', b0 === 'day' && j.rows.length > 0); allIds = j.rows.slice(0, 10).map(r => r.id);
     $('sMe').textContent = j.me && j.me.rank > 10 ? tx('youRank', { r: j.me.rank, v: nf(j.me.s) }) : '';
   }
   function soloGo() {
     snd.wake(soundOn); const seed = 1 + Math.floor(Math.random() * 2147483000);
     if (soloMode === 'daily' && !today) return;
-    const sd = soloMode === 'endless' && ghost && ghost.seed ? ghost.seed : seed; solo = soloMode === 'daily' ? new Solo({ mode: 'daily', day: dailyOf(today.dn), car }) : new Solo({ mode: 'endless', seed: sd, car }); solo.seed = sd; solo.dn = today ? today.dn : 0;
+    const sd = seed; solo = soloMode === 'daily' ? new Solo({ mode: 'daily', day: dailyOf(today.dn), car }) : new Solo({ mode: 'endless', seed: sd, car }); solo.seed = sd; solo.dn = today ? today.dn : 0;
     tr = solo.tr; me = solo.me; tape = new Tape(); acc = 0; soloT = -3; phase = 'solo'; lastCount = ''; last = 0; shake = 0;
-    show('solo', false); show('hud', true); show('gline', !!ghost); $('note').textContent = ''; hold.clear(); pads(); awake(); if (soloMode === 'daily') sc.setLook(dailyOf(today.dn).look); else sc.setLook(null);
+    show('solo', false); show('hud', true); show('gline', ghosts.length > 0); $('note').textContent = ''; hold.clear(); pads(); awake(); if (soloMode === 'daily') sc.setLook(dailyOf(today.dn).look); else sc.setLook(null);
     const d = document.documentElement; if (!fine && d.requestFullscreen && !cfg.noFull) d.requestFullscreen().catch(() => { });
   }
   // the countdown, then fixed steps for the time that passed (a hidden tab pauses the run)
@@ -196,7 +196,7 @@ export function start(makeNet, cfg = {}) {
     } catch (e) { if (solo === run) $('sNote').textContent = tx('notSaved'); }
   }
   // ---- replays: watch a player's best run (play, pause, a slider, 2×) or race it as a ghost
-  let view = null, ghost = null, dragging = false, allIds = []; const GQ = {};
+  let view = null, ghosts = [], dragging = false, allIds = [];
   const runOf = r => r.mode === 'daily' ? { mode: 'daily', day: dailyOf(r.dn), car: r.car } : { mode: 'endless', seed: r.seed, car: r.car };
   async function fetchReplay(b, id) { const r = await getJ('/api/traffic/replay?b=' + b + '&id=' + encodeURIComponent(id)); return { r, T: trackOf(runOf(r), r.ins) }; }
   const clockOf = x => { const q = Math.floor(x); return Math.floor(q / 60) + ':' + String(q % 60).padStart(2, '0'); };
@@ -226,17 +226,22 @@ export function start(makeNet, cfg = {}) {
   $('wslide').addEventListener('input', () => { dragging = true; seek(); }); $('wslide').addEventListener('change', () => { seek(); dragging = false; });
   for (const id of ['wbar']) for (const ev of ['pointerdown', 'pointermove']) $(id).addEventListener(ev, e => e.stopPropagation());
   $('wclose').onclick = () => { const V = view; view = null; me = null; show('wbar', false); show('hud', false); document.body.classList.remove('replaying'); openSolo(soloMode, true); if (V && V.done) show('sDone', true); };
-  // racing a ghost: its car drives its run beside yours (it can't touch you); Endless uses its traffic
-  async function raceGhost(b, id) {
-    let got; try { got = await fetchReplay(b, id); } catch (e) { return; }
-    const { r, T: tk } = got; ghost = { T: tk, name: r.n, c: r.c, car: r.car, seed: r.seed, id };
-    $('sGhostT').textContent = tx('racing', { n: r.n, v: nf(r.s) }); show('sGhost', true); soloGo();
+  // racing ghosts (today's Daily Run): their cars drive their runs beside yours and can't touch you
+  async function toggleGhost(id) {
+    const i = ghosts.findIndex(x => x.id === id); if (i >= 0) { ghosts.splice(i, 1); paintGhosts(); return; }
+    if (ghosts.length >= 10) return; let got; try { got = await fetchReplay('day', id); } catch (e) { return; }
+    const { r, T: tk } = got; if (!ghosts.some(x => x.id === id)) ghosts.push({ T: tk, name: r.n, c: r.c, car: r.car, s: r.s, id, M: {} }); paintGhosts();
   }
-  function ghostCar(t) { const o = trackAt(ghost.T, Math.max(0, t), GQ); $('gline').textContent = tx('ghostIs', { n: ghost.name, v: nf(o.score) }); return { n: 'gh:' + ghost.id + ghost.car, name: ghost.name, car: ghost.car, color: ghost.c, s: o.s, d: o.d, v: o.v, vd: o.vd, steer: o.steer, spin: o.spin, ghost: 0, brake: o.brake, see: 1, score: Math.round(o.score) }; }
-  $('sAll').onclick = () => watchRun('yday', allIds);
-  $('sGhostX').onclick = () => { ghost = null; show('sGhost', false); };
+  function paintGhosts() { show('sGhost', ghosts.length > 0); $('sGhostT').textContent = ghosts.length === 1 ? tx('racing', { n: ghosts[0].name, v: nf(ghosts[0].s) }) : tx('racingN', { n: ghosts.length, names: ghosts.map(x => x.name).join(', ') }); }
+  async function raceTop() { $('sTop').disabled = true; const ids = allIds.slice(0, 5); for (const id of ids) if (!ghosts.some(x => x.id === id)) await toggleGhost(id); $('sTop').disabled = false; if (ghosts.length) soloGo(); }
+  function ghostCars(t) {
+    let ahead = 0; const my = me ? me.score : 0, L = ghosts.map(g => { const o = trackAt(g.T, Math.max(0, t), g.M); if (my > o.score) ahead++; return { n: 'gh:' + g.id + g.car, name: g.name, car: g.car, color: g.c, s: o.s, d: o.d, v: o.v, vd: o.vd, steer: o.steer, spin: o.spin, ghost: 0, brake: o.brake, see: 1, score: Math.round(o.score) }; });
+    $('gline').textContent = L.length === 1 ? tx('ghostIs', { n: L[0].name, v: nf(L[0].score) }) : tx('aheadOf', { n: ahead, of: L.length }); return L;
+  }
+  $('sAll').onclick = () => watchRun(boardTab, allIds); $('sTop').onclick = raceTop;
+  $('sGhostX').onclick = () => { ghosts = []; paintGhosts(); loadBoard(); };
   $('mDaily').onclick = () => openSolo('daily'); $('mEndless').onclick = () => openSolo('endless'); $('sGo').onclick = soloGo;
-  $('sBack').onclick = () => { solo = null; me = null; ghost = null; show('sGhost', false); phase = 'join'; document.body.classList.remove('solo'); show('solo', false); show('join', true); paintModes(); };
+  $('sBack').onclick = () => { solo = null; me = null; ghosts = []; paintGhosts(); phase = 'join'; document.body.classList.remove('solo'); show('solo', false); show('join', true); paintModes(); };
   loadDay();
 
   // ---- every frame
@@ -246,7 +251,7 @@ export function start(makeNet, cfg = {}) {
     requestAnimationFrame(frame); if (document.hidden) return; const dt = Math.min(.1, (now - (last || now)) / 1000); last = now; spinT += dt; sc.size(); const wide = sc.cam.aspect;
     if (dt && ++warm > 60) { slow += (dt - slow) * .03; if (slow > .027 && sc.ratio > .75) { sc.ratio = Math.max(.75, sc.ratio - .25); slow = .016; warm = 0; } }
     if (phase === 'solo' && solo || phase === 'replay' && view || phase === 'run' && me && room) {
-      const S1 = phase !== 'run', t = phase === 'replay' ? replayStep(dt) : S1 ? soloStep(dt) : T(), end = S1 ? 1e9 : room.opt.secs, L = phase === 'solo' && ghost ? [ghostCar(t)] : phase === 'replay' ? replayCars() : S1 ? [] : others(t);
+      const S1 = phase !== 'run', t = phase === 'replay' ? replayStep(dt) : S1 ? soloStep(dt) : T(), end = S1 ? 1e9 : room.opt.secs, L = phase === 'solo' && ghosts.length ? ghostCars(t) : phase === 'replay' ? replayCars() : S1 ? [] : others(t);
       if (S1) { } else if (t < 0) { me.s = grid(my).s + FLOW * t; me.v = FLOW; me.steer = 0; } else if (t <= end) { // lost time (a call, a stutter) is skipped, not replayed
         const inp = hands(), front = Math.max(0, ...L.map(p => p.s - me.s)), near = L.filter(p => Math.abs(p.s - me.s) < 30).map(p => [p.s - me.s, p.d]), n = Math.max(1, Math.ceil(dt * 90)); for (let i = 1; i <= n; i++) me.step(dt / n, inp, t - dt + dt * i / n, tr, front, near); events(t);
       } else { if (!ended) { ended = 1; me.bank(); events(t); sentAt = 0; } me.v = Math.max(FLOW, me.v - 14 * dt); me.s += me.v * dt; me.d += (Math.max(-9, Math.min(9, me.d)) - me.d) * dt; me.ghost = 1; me.steer = me.vd = 0; }
